@@ -9,7 +9,7 @@ import { HRM_StaffProvider, PM_TaskLinkProvider, PM_TaskProvider, PROD_MRPPreven
 import { Subject, concat, of, distinctUntilChanged, tap, switchMap, catchError, filter } from 'rxjs';
 import { lib } from 'src/app/services/static/global-functions';
 import { PM_Space, PM_Task } from 'src/app/models/model-list-interface';
-import { PURCHASE_OrderService } from '../../PURCHASE/purchase-order-service';
+import { PURCHASE_OrderService } from '../../PURCHASE/.services/purchase-order.service';
 
 @Component({
 	selector: 'app-scenario-document-sale-order-modal',
@@ -55,7 +55,6 @@ export class ScenarioDocumentSaleOrderModalPage extends PageBase {
 		});
 
 	}
-
 
 	loadedData(event) {
 		this.selectedItems = [];

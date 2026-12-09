@@ -17,6 +17,7 @@ import { FormBuilder, Validators, FormControl, FormArray, FormGroup } from '@ang
 import { CommonService } from 'src/app/services/core/common.service';
 import { lib } from 'src/app/services/static/global-functions';
 import { ItemReplacementGroupDetailPage } from '../item-replacement-group-detail/item-replacement-group-detail.page';
+import { PROD_BillOfMaterialsService } from '../.services/prod-bill-of-materials.service';
 
 
 @Component({
@@ -47,6 +48,7 @@ export class BillOfMaterialsDetailPage extends PageBase {
 
 	constructor(
 		public pageProvider: PROD_BillOfMaterialsProvider,
+		public bomService: PROD_BillOfMaterialsService,
 		public bomDetailProvider: PROD_BillOfMaterialsDetailProvider,
 		public branchProvider: BRA_BranchProvider,
 		public itemProvider: WMS_ItemProvider,
@@ -200,7 +202,7 @@ export class BillOfMaterialsDetailPage extends PageBase {
 		const lastSort = Math.max(...groups.controls.map((g) => g.get('Sort')?.value ?? 0), 0);
 		let group = this.formBuilder.group({
 			_IDItemDataSource: this.buildSelectDataSource((term) => {
-				return this.pageProvider.commonService.connect('GET', 'PROD/BillOfMaterials/ComponentSearch/', {
+				return this.bomService.componentSearch( {
 					Take: 20,
 					Skip: 0,
 					Keyword: term,
@@ -299,7 +301,7 @@ export class BillOfMaterialsDetailPage extends PageBase {
 	}
 
 	_IDItemDataSource = this.buildSelectDataSource((term) => {
-		return this.pageProvider.commonService.connect('GET', 'PROD/BillOfMaterials/ItemSearch/', { Take: 20, Skip: 0, Keyword: term });
+		return this.bomService.itemSearch({ Take: 20, Skip: 0, Keyword: term });
 	});
 	// _IDItemDataSource = {
 	// 	searchProvider: this.commonService,
@@ -802,9 +804,8 @@ export class BillOfMaterialsDetailPage extends PageBase {
 			const formData: FormData = new FormData();
 			formData.append('fileKey', event.target.files[0], event.target.files[0].name);
 
-			this.commonService
-				.connect('UPLOAD', 'PROD/BillOfMaterials/ImportExcel/' + this.formGroup.get('Id').value, formData)
-				.toPromise()
+			this.bomService
+				.importExcel(this.formGroup.get('Id').value, formData)
 				.then((resp: any) => {
 					this.refresh();
 					if (loading) loading.dismiss();

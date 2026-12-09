@@ -2,11 +2,11 @@ import { Component } from '@angular/core';
 import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
-import { PROD_MRPRecommendationProvider } from 'src/app/services/static/services.service';
+import { PROD_MRPRecommendationService } from '../.services/prod-mrp-recommendation.service';
 import { Location } from '@angular/common';
 import { lib } from 'src/app/services/static/global-functions';
 import { CommonService } from 'src/app/services/core/common.service';
-import { ApiSetting } from 'src/app/services/static/api-setting';
+import { PURCHASE_OrderService } from '../../PURCHASE/.services/purchase-order.service';
 import { OrderRecommendationModalPage } from '../order-recommendation-modal/order-recommendation-modal.page';
 import { s } from '@fullcalendar/core/internal-common';
 
@@ -22,7 +22,7 @@ export class OrderRecommendationPage extends PageBase {
 	itemList = [];
 	itemsState = [];
 	constructor(
-		public pageProvider: PROD_MRPRecommendationProvider,
+		public pageProvider: PROD_MRPRecommendationService,
 		public modalController: ModalController,
 		public popoverCtrl: PopoverController,
 		public alertCtrl: AlertController,
@@ -30,7 +30,8 @@ export class OrderRecommendationPage extends PageBase {
 		public env: EnvService,
 		public navCtrl: NavController,
 		public location: Location,
-		public commonService: CommonService
+		public commonService: CommonService,
+		public purchaseOrderService: PURCHASE_OrderService
 	) {
 		super();
 	}
@@ -209,7 +210,7 @@ export class OrderRecommendationPage extends PageBase {
 			s.checked = false;
 		});
 
-		this.pageProvider.commonService.connect("POST","PROD/MRPRecommendation/ChangePreferVendors",submitItem).toPromise()
+		this.pageProvider.changePreferVendors(submitItem)
 			.then(() => {
 				this.env.showMessage('NCC {value} selected', 'success', i.VendorName);
 				// this.selectedCount = this.items.filter((d) => d.checked).length;
@@ -253,9 +254,8 @@ export class OrderRecommendationPage extends PageBase {
 					IDWarehouse: data.IDWarehouse,
 					IDStorer: data.IDStorer,
 				};
-				this.commonService
-					.connect('POST', ApiSetting.apiDomain('PURCHASE/Order/CreateFromRecommendation/'), postData)
-					.toPromise()
+				this.purchaseOrderService
+					.createFromRecommendation(postData)
 					.then((resp) => {
 						if (loading) loading.dismiss();
 						this.env.showMessage('PO created!', 'success');
@@ -312,9 +312,7 @@ export class OrderRecommendationPage extends PageBase {
 				}
 			});
 			this.env
-			.showLoading('Please wait for a few moments',this.pageProvider.commonService
-			.connect('POST', 'PROD/MRPRecommendation/ChangePreferVendors', preferVendorIds)
-			.toPromise())
+			.showLoading('Please wait for a few moments', this.pageProvider.changePreferVendors(preferVendorIds))
 			.then((resp) => {
 				this.env.showMessage('Vendors suggested successfully', 'success');
 			}).finally(()=>{
@@ -326,9 +324,8 @@ export class OrderRecommendationPage extends PageBase {
 		this.env
 			.showPrompt('Do you want to create purchase requests?')
 			.then((_) => {
-				this.pageProvider.commonService
-					.connect('GET', 'PROD/MRPRecommendation/CreatePurchaseRequest', this.query)
-					.toPromise()
+				this.pageProvider
+					.createPurchaseRequest(this.query)
 					.then((x) => {
 						this.env.showMessage('Saved', 'success');
 						this.refresh();

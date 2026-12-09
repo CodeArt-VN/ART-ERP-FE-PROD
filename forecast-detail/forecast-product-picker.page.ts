@@ -3,11 +3,11 @@ import { FormControl, FormGroup } from '@angular/forms';
 import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
-import { CommonService } from 'src/app/services/core/common.service';
 import { Location } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { distinctUntilChanged, finalize } from 'rxjs/operators';
 import { lib } from 'src/app/services/static/global-functions';
+import { SALE_ForecastService } from 'src/app/pages/SALE/.services/sale-forecast.service';
 
 @Component({
 	selector: 'app-forecast-product-picker',
@@ -44,7 +44,7 @@ export class ForecastProductPickerPage extends PageBase {
 		public env: EnvService,
 		public navCtrl: NavController,
 		public location: Location,
-		public commonService: CommonService,
+		public forecastService: SALE_ForecastService,
 		public cdr: ChangeDetectorRef
 	) {
 		super();
@@ -72,9 +72,8 @@ export class ForecastProductPickerPage extends PageBase {
 		const selectedBranch = this.selectedBranch || this.env.selectedBranch;
 		this.isMenuLoading = true;
 
-		this.commonService
-			.connect('GET', 'SALE/Forecast/MenuSearch/', { IgnoredBranch: true, SelectedBranch: selectedBranch })
-			.toPromise()
+		this.forecastService
+			.menuSearch({ IgnoredBranch: true, SelectedBranch: selectedBranch })
 			.then(async (result: any) => {
 				const menus = Array.isArray(result) ? result : result?.data || [];
 				this.menuList = menus
@@ -129,8 +128,8 @@ export class ForecastProductPickerPage extends PageBase {
 		const requestSeq = ++this.loadRequestSeq;
 		this.cancelPendingLoadRequest();
 
-		this.loadSubscription = this.commonService
-			.connect('GET', 'SALE/Forecast/MenuItemSearch/', this.query)
+		this.loadSubscription = this.forecastService
+			.menuItemSearch(this.query)
 			.pipe(
 				finalize(() => {
 					if (requestSeq !== this.loadRequestSeq) return;

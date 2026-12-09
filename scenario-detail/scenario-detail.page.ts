@@ -12,7 +12,10 @@ import { ScenarioPeggingModalPage } from '../scenario-pegging-modal/scenario-peg
 import { ScenarioDocumentSaleOrderModalPage } from '../scenario-document-sale-order-modal/scenario-document-sale-order-modal.page';
 import { ScenarioDocumentForecastModalPage } from '../scenario-document-forecast-modal/scenario-document-forecast-modal.page';
 import { ScenarioDocumentPurchaseModalPage } from '../scenario-document-purchase-modal/scenario-document-purchase-modal.page';
-import { ApiSetting } from 'src/app/services/static/api-setting';
+import { PURCHASE_OrderService } from '../../PURCHASE/.services/purchase-order.service';
+import { firstValueFrom } from 'rxjs';
+import { PROD_MRPScenarioService } from '../.services/prod-mrp-scenario.service';
+import { PROD_MRPRecommendationService } from '../.services/prod-mrp-recommendation.service';
 import { OrderRecommendationModalPage } from '../order-recommendation-modal/order-recommendation-modal.page';
 import { ScenarioDocumentPurchaseRequestModalPage } from './scenario-document-purchase-request-modal/scenario-document-purchase-request-modal.page';
 
@@ -46,6 +49,8 @@ export class ScenarioDetailPage extends PageBase {
 
 	constructor(
 		public pageProvider: PROD_MRPScenarioProvider,
+		public mrpScenarioService: PROD_MRPScenarioService,
+		public mrpRecommendationService: PROD_MRPRecommendationService,
 		public itemGroupProvider: WMS_ItemGroupProvider,
 		public itemProvider: WMS_ItemProvider,
 		public prodRecommendProvider: PROD_MRPRecommendationProvider,
@@ -58,6 +63,7 @@ export class ScenarioDetailPage extends PageBase {
 		public cdr: ChangeDetectorRef,
 		public loadingController: LoadingController,
 		public commonService: CommonService,
+		public purchaseOrderService: PURCHASE_OrderService,
 		private sysConfigService: SYS_ConfigService
 	) {
 		super();
@@ -410,9 +416,8 @@ export class ScenarioDetailPage extends PageBase {
 		this.env
 			.showPrompt('Do you want to create purchase requests?')
 			.then((_) => {
-				this.pageProvider.commonService
-					.connect('GET', 'PROD/MRPRecommendation/CreatePurchaseRequest', this.query)
-					.toPromise()
+				this.mrpRecommendationService
+					.createPurchaseRequest(this.query)
 					.then((x) => {
 						this.env.showMessage('Saved', 'success');
 						this.refresh();
@@ -457,9 +462,8 @@ export class ScenarioDetailPage extends PageBase {
 					IDStorer: data.IDStorer,
 					IDMRP: this.item.Id,
 				};
-				this.commonService
-					.connect('POST', ApiSetting.apiDomain('PURCHASE/Order/CreateFromRecommendation/'), postData)
-					.toPromise()
+				this.purchaseOrderService
+					.createFromRecommendation(postData)
 					.then((resp) => {
 						if (loading) loading.dismiss();
 						this.env.showMessage('PO created!', 'success');
@@ -511,7 +515,7 @@ export class ScenarioDetailPage extends PageBase {
 		this.env
 			.showLoading(
 				'Please wait for a few moments',
-				this.pageProvider.commonService.connect('POST', 'PROD/MRPRecommendation/ChangePreferVendors', preferVendorIds).toPromise()
+				this.mrpRecommendationService.changePreferVendors(preferVendorIds)
 			)
 			.then((resp) => {
 				this.env.showMessage('Vendors suggested successfully', 'success');
@@ -539,9 +543,8 @@ export class ScenarioDetailPage extends PageBase {
 			s.Checked = false;
 		});
 
-		this.pageProvider.commonService
-			.connect('POST', 'PROD/MRPRecommendation/ChangePreferVendors', submitItem)
-			.toPromise()
+		this.mrpRecommendationService
+			.changePreferVendors(submitItem)
 			.then(() => {
 				this.selectedCount = this._Recommendations.items.filter((d) => d.Checked).length;
 				this.env.showMessage('NCC {value} selected', 'success', i.VendorName);
@@ -647,7 +650,7 @@ export class ScenarioDetailPage extends PageBase {
 
 		const run = () => {
 			this.env
-				.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('GET', 'PROD/MRPScenario/RunMRP/' + this.id, {}).toPromise())
+				.showLoading('Please wait for a few moments', this.mrpScenarioService.runMrp(this.id))
 				.then((item) => {
 					this.submitAttempt = false;
 					this.refresh();
@@ -757,7 +760,7 @@ export class ScenarioDetailPage extends PageBase {
 		let groups = <FormArray>this.formGroup.controls.Lines;
 		let group = this.formBuilder.group({
 			_IDItemDataSource: this.buildSelectDataSource((term) => {
-				return this.itemProvider.commonService.connect('GET', 'PROD/MRPScenario/MRPItemSearch', {
+				return this.mrpScenarioService.mrpItemSearch( {
 					SortBy: ['Id_desc'],
 					Take: 20,
 					Skip: 0,
@@ -1098,22 +1101,20 @@ export class ScenarioDetailPage extends PageBase {
 					break;
 			}
 			await this.env
-				.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('GET', url, obj).toPromise())
+				.showLoading('Please wait for a few moments', this.mrpScenarioService.customGet(url, obj))
 				.then(async (response: any) => {
 					console.log('response', response);
 					if (response && response.length) {
 						let mrpItems = this.formGroup.get('Lines').value.map((d) => d.IDItem);
 						let addItems = response.filter((d) => !mrpItems.includes(d.IDItem));
-						await this.commonService
-							.connect('GET', 'PROD/MRPScenario/MRPItemSearch', {
+						const rs: any = await firstValueFrom(
+							this.mrpScenarioService.mrpItemSearch({
 								Id: addItems.map((d) => d.IDItem),
 							})
-							.toPromise()
-							.then((rs: any) => {
-								rs.forEach((docItem) => {
-									this.addItemLine({ IDItem: docItem.Id, Code: docItem.Code, Name: docItem.Name }, true);
-								});
-							});
+						);
+						rs.forEach((docItem) => {
+							this.addItemLine({ IDItem: docItem.Id, Code: docItem.Code, Name: docItem.Name }, true);
+						});
 					}
 				})
 				.finally(() => {
@@ -1270,7 +1271,7 @@ export class ScenarioDetailPage extends PageBase {
 					};
 					break;
 			}
-			promises.push(this.pageProvider.commonService.connect('GET', url, obj).toPromise());
+			promises.push(this.mrpScenarioService.customGet(url, obj));
 		});
 		this.env.showLoading('Please wait for a few moments', Promise.all(promises)).then((responses: any) => {
 			let allItems = [];

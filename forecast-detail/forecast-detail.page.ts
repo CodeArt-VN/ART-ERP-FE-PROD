@@ -21,6 +21,7 @@ import { concat, of, Subject, Subscription } from 'rxjs';
 import { catchError, distinctUntilChanged, pairwise, scan, switchMap, tap } from 'rxjs/operators';
 import { er } from '@fullcalendar/core/internal-common';
 import { ForecastProductPickerPage } from './forecast-product-picker.page';
+import { SALE_ForecastService } from 'src/app/pages/SALE/.services/sale-forecast.service';
 
 @Component({
 	selector: 'app-forecast-detail',
@@ -45,7 +46,7 @@ export class ForecastDetailPage extends PageBase {
 	unitPriceMap: { [key: string]: number } = {};
 
 	constructor(
-		public pageProvider: SALE_ForecastProvider, //PROD_ForecastProvider,
+		public pageProvider: SALE_ForecastService,
 		public forecastDetailService: SALE_ForecastDetailProvider, //PROD_ForecastProvider,
 		// public bomDetailProvider: PROD_ForecastDetailProvider,
 		public branchProvider: BRA_BranchProvider,
@@ -410,9 +411,7 @@ export class ForecastDetailPage extends PageBase {
 							id: this.formGroup.get('Id').value,
 							items: itemsToPush,
 						};
-						this.commonService
-							.connect('POST', 'SALE/Forecast/PostListDetail', obj)
-							.toPromise()
+						this.pageProvider.postListDetail(obj)
 							.then((result: any) => {
 								if (result && result.length > 0) {
 									result.forEach((i) => {
@@ -468,9 +467,7 @@ export class ForecastDetailPage extends PageBase {
 				id: this.formGroup.get('Id').value,
 				items: itemsToPassingAPI,
 			};
-			this.commonService
-				.connect('POST', 'SALE/Forecast/PutListDetail', obj)
-				.toPromise()
+			this.pageProvider.putListDetail(obj)
 				.then((result: any) => {
 					if (result) {
 						this.env.showMessage('erp.app.app-component.page-bage.delete-complete', 'success');
@@ -493,9 +490,7 @@ export class ForecastDetailPage extends PageBase {
 				id: this.formGroup.get('Id').value,
 				items: itemsToPassingAPI,
 			};
-			this.commonService
-				.connect('POST', 'SALE/Forecast/PostListDetail', obj)
-				.toPromise()
+			this.pageProvider.postListDetail(obj)
 				.then((result: any) => {
 					if (result && result.length > 0) {
 						result.forEach((i) => {
@@ -733,7 +728,7 @@ export class ForecastDetailPage extends PageBase {
 			Id: this.item.Id,
 		};
 		this.env
-			.showLoading('Please wait for a few moments', this.commonService.connect('POST', 'SALE/Forecast/CreateBOMRecommendation/' + this.item.Id, subQuery).toPromise())
+			.showLoading('Please wait for a few moments', this.pageProvider.createBOMRecommendation(this.item.Id, subQuery))
 			.then((result) => {
 				console.log(result);
 				if (result) {
@@ -748,7 +743,7 @@ export class ForecastDetailPage extends PageBase {
 			Id: this.item.Id,
 		};
 		this.env
-			.showLoading('Please wait for a few moments', this.commonService.connect('POST', 'SALE/Forecast/CreateMRPScenario/' + this.item.Id, subQuery).toPromise())
+			.showLoading('Please wait for a few moments', this.pageProvider.createMRPScenario(this.item.Id, subQuery))
 			.then((result) => {
 				console.log(result);
 				if (result) {
@@ -774,7 +769,7 @@ export class ForecastDetailPage extends PageBase {
 		const formData: FormData = new FormData();
 		formData.append('fileKey', event.target.files[0], event.target.files[0].name);
 		this.env
-			.showLoading('Please wait for a few moments', this.commonService.connect('UPLOAD', 'SALE/Forecast/ImportExcel/' + this.formGroup.get('Id').value, formData).toPromise())
+			.showLoading('Please wait for a few moments', this.pageProvider.importExcel(this.formGroup.get('Id').value, formData))
 			.then((resp: any) => {
 				this.submitAttempt = false;
 				this.refresh();
@@ -917,8 +912,7 @@ export class ForecastDetailPage extends PageBase {
 			return;
 		}
 
-		this.commonService
-			.connect('GET', 'SALE/Forecast/ItemSearch/', {
+		this.pageProvider.itemSearch( {
 				Id: '[' + ids.join(',') + ']',
 				Take: ids.length,
 				Skip: 0,
@@ -992,8 +986,7 @@ export class ForecastDetailPage extends PageBase {
 		this.env
 			.showLoading(
 				'Please wait for a few moments',
-				this.commonService
-					.connect('GET', 'SALE/Forecast/ItemSearch/', {
+				this.pageProvider.itemSearch( {
 						Id: '[' + newIds.join(',') + ']',
 						Take: newIds.length,
 						Skip: 0,
@@ -1159,7 +1152,7 @@ export class ForecastDetailPage extends PageBase {
 					this.env
 						.showLoading(
 							'Please wait for a few moments',
-							this.commonService.connect('POST', 'SALE/Forecast/GeneratorForecastItem/' + this.item.Id + '/' + data[0], null).toPromise()
+							this.pageProvider.generatorForecastItem(this.item.Id, data[0])
 						)
 						.then((result: any) => {
 							if (result) {
@@ -1179,7 +1172,7 @@ export class ForecastDetailPage extends PageBase {
 	generatorForecastPeriod() {
 		this.env.showPrompt('When automatic forecast deleting the current forecast data,do you want to continue?', null, 'Delete').then((_) => {
 			this.env
-				.showLoading('Please wait for a few moments', this.commonService.connect('POST', 'SALE/Forecast/GeneratorForecastPeriod/' + this.item.Id, null).toPromise())
+				.showLoading('Please wait for a few moments', this.pageProvider.generatorForecastPeriod(this.item.Id))
 				.then((result: any) => {
 					if (result) {
 						this.item = result;
@@ -1210,11 +1203,9 @@ export class ForecastDetailPage extends PageBase {
 				this.env
 					.showLoading(
 						'Please wait for a few moments',
-						this.commonService
-							.connect('POST', 'SALE/Forecast/UpdateQuantity/' + this.item.Id, {
+						this.pageProvider.updateQuantity(this.item.Id, {
 								multiply: this.formGroup.controls.Multiply.value,
 							})
-							.toPromise()
 					)
 					.then((result: any) => {
 						if (result) {
