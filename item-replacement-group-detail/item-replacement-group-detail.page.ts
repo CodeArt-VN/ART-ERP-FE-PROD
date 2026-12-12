@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef, Input } from '@angular/core';
-import { NavController, LoadingController, AlertController, ModalController, PopoverController, NavParams } from '@ionic/angular';
+import { Component, ChangeDetectorRef, Input, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, LoadingController, AlertController, ModalController, PopoverController, NavParams } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -19,10 +19,10 @@ import { lib } from 'src/app/services/static/global-functions';
 	selector: 'app-item-replacement-group-detail',
 	templateUrl: './item-replacement-group-detail.page.html',
 	styleUrls: ['./item-replacement-group-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ItemReplacementGroupDetailPage extends PageBase {
-
 	constructor(
 		public pageProvider: PROD_ItemReplacementGroupProvider,
 		public itemProvider: WMS_ItemProvider,
@@ -108,7 +108,7 @@ export class ItemReplacementGroupDetailPage extends PageBase {
 								distinctUntilChanged(),
 								tap(() => (this.loading = true)),
 								switchMap((term) =>
-									this.searchProvider.search({ SortBy: ['Id_desc'], Take: 20, Skip: 0, Keyword: term}).pipe(
+									this.searchProvider.search({ SortBy: ['Id_desc'], Take: 20, Skip: 0, Keyword: term }).pipe(
 										catchError(() => of([])), // empty list on error
 										tap(() => (this.loading = false))
 									)
@@ -159,7 +159,7 @@ export class ItemReplacementGroupDetailPage extends PageBase {
 	segmentChanged(ev: any) {
 		this.segmentView = ev?.detail?.value ?? ev;
 		if (this.segmentView == 's2') {
-			if(!this.applyItemsReplacementLoaded) this.loadApplyItemsReplacement();
+			if (!this.applyItemsReplacementLoaded) this.loadApplyItemsReplacement();
 		}
 	}
 
@@ -177,7 +177,8 @@ export class ItemReplacementGroupDetailPage extends PageBase {
 		}
 
 		this.submitAttempt = true;
-		this.env.showLoading('Please wait for a few moments',
+		this.env.showLoading(
+			'Please wait for a few moments',
 			this.applyItemsReplacementProvider
 				.read({ IDGroup: groupId, Take: 5000 }, true)
 				.then((result: any) => {
@@ -296,7 +297,7 @@ export class ItemReplacementGroupDetailPage extends PageBase {
 		}
 
 		this.saveChange2(group, '', this.applyItemsReplacementProvider)
-			
+
 			.catch((err) => {
 				this.env.showMessage('Cannot save, please try again', 'danger');
 				this.cdr.detectChanges();
@@ -652,10 +653,10 @@ export class ItemReplacementGroupDetailPage extends PageBase {
 		const nextId = e?.Id ?? e?.IDItem ?? group.get('IDItem')?.value ?? null;
 
 		if (prevId && prevId !== nextId) {
-			const applyRows : any = await this.getApplyItemsByItemIds([prevId]);
+			const applyRows: any = await this.getApplyItemsByItemIds([prevId]);
 			if (applyRows.length) {
 				this.confirmApplyItemsRemoval(applyRows)
-					.then((confirmedRows : any) => {
+					.then((confirmedRows: any) => {
 						this.deleteApplyRows(confirmedRows, [prevId]).then(() => {
 							this.applyItemSelectionChange(e, group, nextId);
 						});
@@ -670,7 +671,7 @@ export class ItemReplacementGroupDetailPage extends PageBase {
 
 		this.applyItemSelectionChange(e, group, nextId);
 	}
-	IDUoMChange(group) {	
+	IDUoMChange(group) {
 		group.controls.Quantity.setValue(null);
 		group.controls.Quantity.markAsDirty();
 	}
@@ -707,13 +708,13 @@ export class ItemReplacementGroupDetailPage extends PageBase {
 		if (!group) return;
 
 		const itemId = group.get('IDItem')?.value;
-		const applyRows : any = itemId ? await this.getApplyItemsByItemIds([itemId]) : [];
+		const applyRows: any = itemId ? await this.getApplyItemsByItemIds([itemId]) : [];
 		const lineId = group.get('Id').value;
 
 		if (lineId) {
 			if (applyRows.length) {
 				this.confirmApplyItemsRemoval(applyRows)
-					.then((confirmedRows : any) => {
+					.then((confirmedRows: any) => {
 						this.env
 							.showPrompt('Are you sure you want to delete the product?', null, 'Delete the product')
 							.then(() => {
@@ -740,7 +741,7 @@ export class ItemReplacementGroupDetailPage extends PageBase {
 
 		if (applyRows.length) {
 			this.confirmApplyItemsRemoval(applyRows)
-				.then((confirmedRows :any) => {
+				.then((confirmedRows: any) => {
 					groups.removeAt(index);
 					this.deleteApplyRows(confirmedRows, [itemId]);
 				})
@@ -759,7 +760,7 @@ export class ItemReplacementGroupDetailPage extends PageBase {
 		}
 
 		const selectedItemIds = this.selectedLines.controls.map((g) => g.get('IDItem')?.value).filter((id) => id);
-		const applyRows :any = selectedItemIds.length ? await this.getApplyItemsByItemIds(selectedItemIds) : [];
+		const applyRows: any = selectedItemIds.length ? await this.getApplyItemsByItemIds(selectedItemIds) : [];
 
 		if (applyRows.length) {
 			this.confirmApplyItemsRemoval(applyRows)

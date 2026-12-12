@@ -1,36 +1,41 @@
 <ion-header [translucent]="true">
 	<app-toolbar [page]="this">
-		<ion-button *ngIf="formGroup.get('LinePeriod')['controls']?.length>0" (click)="generatorForecastPeriod()" title="{{'Calculate forecast data' | translate}}">
+		@if (formGroup.get('LinePeriod')['controls']?.length>0) {
+		<ion-button (click)="generatorForecastPeriod()" title="{{'Calculate forecast data' | translate}}">
 			<ion-icon name="calculator-outline"></ion-icon>
 		</ion-button>
-		<ion-button
-			(click)="createBOMRecommendation()"
-			*ngIf="pageConfig.canAdd && formGroup.get('Cells')['controls'].length>0 && item.Id"
-			title="{{'Create recommendation' | translate}}"
-		>
+		} @if (pageConfig.canAdd && formGroup.get('Cells')['controls'].length>0 && item.Id) {
+		<ion-button (click)="createBOMRecommendation()" title="{{'Create recommendation' | translate}}">
 			<ion-icon name="radio-button-on-outline"></ion-icon>
 		</ion-button>
-		<ion-button (click)="createMRPScenario()" *ngIf="pageConfig.canAdd && formGroup.get('Cells')['controls'].length>0 && item.Id" title="{{'Create MRP scenario' | translate}}">
+		} @if (pageConfig.canAdd && formGroup.get('Cells')['controls'].length>0 && item.Id) {
+		<ion-button (click)="createMRPScenario()" title="{{'Create MRP scenario' | translate}}">
 			<ion-icon slot="icon-only" name="logo-chrome"></ion-icon>
 		</ion-button>
-		<ion-button *ngIf="segmentView=='s2' && pageConfig.canEdit" (click)="openAddProductModal()" title="{{ 'Add products' | translate }}">
+		} @if (segmentView=='s2' && pageConfig.canEdit) {
+		<ion-button (click)="openAddProductModal()" title="{{ 'Add products' | translate }}">
 			<ion-icon slot="icon-only" name="add-circle-outline"></ion-icon>
 		</ion-button>
-		<ion-button *ngIf="segmentView=='s2'" (click)="toggleProductViewMode()" [title]="(productViewMode === 'Quantity' ? 'Switch to revenue' : 'Switch to quantity') | translate">
+		} @if (segmentView=='s2') {
+		<ion-button (click)="toggleProductViewMode()" [title]="(productViewMode === 'Quantity' ? 'Switch to revenue' : 'Switch to quantity') | translate">
 			<ion-icon slot="icon-only" [name]="productViewMode === 'Quantity' ? 'cash-outline' : 'cube-outline'"></ion-icon>
 		</ion-button>
-		<ion-button class="ion-hide-sm-down" *ngIf="segmentView=='s2' && pageConfig.canExport && item.Id" (click)="export()" title="{{'Export' | translate}}">
+		} @if (segmentView=='s2' && pageConfig.canExport && item.Id) {
+		<ion-button class="ion-hide-sm-down" (click)="export()" title="{{'Export' | translate}}">
 			<ion-icon slot="icon-only" name="cloud-download-outline"></ion-icon>
 		</ion-button>
-		<ion-button class="ion-hide-sm-down" *ngIf="segmentView=='s2' && pageConfig.canImport && item.Id" (click)="onClickImport()" title="{{'Import' | translate}}">
+		} @if (segmentView=='s2' && pageConfig.canImport && item.Id) {
+		<ion-button class="ion-hide-sm-down" (click)="onClickImport()" title="{{'Import' | translate}}">
 			<ion-icon slot="icon-only" name="cloud-upload-outline"></ion-icon>
 			<input class="hide-all" #importfile type="file" accept=".xlsx" (change)="import($event)" />
 		</ion-button>
+		}
 	</app-toolbar>
 </ion-header>
 <ion-content [fullscreen]="true" appScrollbarTheme class="scrollx">
 	<app-page-title class="ion-padding safe-max-width" [pageConfig]="pageConfig"></app-page-title>
-	<div class="main-view safe-max-width" *ngIf="item && pageConfig.showSpinner==false" style="position: sticky; left: 0">
+	@if (item && pageConfig.showSpinner==false) {
+	<div class="main-view safe-max-width" style="position: sticky; left: 0">
 		<div class="row-full shadow full-screen">
 			<ion-toolbar color="primary">
 				<ion-segment scrollable="true" (ionChange)="segmentChanged($event)" [value]="segmentView">
@@ -42,9 +47,9 @@
 					</ion-segment-button>
 				</ion-segment>
 			</ion-toolbar>
-
 			<!-- Forecast -->
-			<div class="ion-padding" *ngIf="segmentView == 's1'">
+			@if (segmentView == 's1') {
+			<div class="ion-padding">
 				<ion-grid fixed>
 					<form [formGroup]="formGroup">
 						<ion-row class="hr-group">
@@ -59,7 +64,9 @@
 								<ion-row>
 									<ion-col size="12">
 										<app-form-control [field]="{id:'Name', label: 'Name', type : 'text', form : formGroup }" (change)="saveChange2()">
-											<small label *ngIf="item?.Id">Id: {{item.Id}}</small>
+											@if (item?.Id) {
+											<small label>Id: {{item.Id}}</small>
+											}
 										</app-form-control>
 									</ion-col>
 									<ion-col size="12" size-sm="6">
@@ -100,16 +107,18 @@
 									</ion-col>
 									<ion-col size="12">
 										<div class="c-control">
-											<ion-button size="small" (click)="isAdvance = !isAdvance" [fill]=" isAdvance ? 'solid' : 'outline' " *ngIf="item?.Id">
+											@if (item?.Id) {
+											<ion-button size="small" (click)="isAdvance = !isAdvance" [fill]=" isAdvance ? 'solid' : 'outline' ">
 												{{'Advanced settings' | translate}}
 											</ion-button>
+											}
 										</div>
 									</ion-col>
 								</ion-row>
 							</ion-col>
 						</ion-row>
-
-						<ion-row class="hr-group" *ngIf="isAdvance">
+						@if (isAdvance) {
+						<ion-row class="hr-group">
 							<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
 								<ion-list lines="none">
 									<ion-list-header class="ion-no-padding">
@@ -119,14 +128,17 @@
 							</ion-col>
 							<ion-col size="12" size-sm size-xl="8">
 								<ion-accordion-group [multiple]="true" [value]="openedCycles" (ionChange)="onCycleAccordionChange($event)">
-									<ion-accordion *ngFor="let g of formGroup.get('LinePeriod')['controls']; let idx = index;" [value]="'' + idx" toggleIcon="chevron-down-outline">
+									@for (g of formGroup.get('LinePeriod')['controls']; track g; let idx = $index) {
+									<ion-accordion [value]="'' + idx" toggleIcon="chevron-down-outline">
 										<ion-item slot="header">
 											<ion-label>
 												<span class="bold">{{'Configurations of cycle' | translate}}</span>
-												<span *ngIf="g.controls.Label?.value">
+												@if (g.controls.Label?.value) {
+												<span>
 													-
 													<ion-text color="medium">{{g.controls.Label.value}}</ion-text>
 												</span>
+												}
 											</ion-label>
 										</ion-item>
 										<div class="forecast-cycle-content" slot="content">
@@ -139,7 +151,8 @@
 														<div class="col-number cell">{{'Multiply' | translate}}</div>
 														<div class="col-icon cell"></div>
 													</header>
-													<div class="row" *ngFor="let p of g.get('Lines')['controls']; let lineIdx = index;">
+													@for (p of g.get('Lines')['controls']; track p; let lineIdx = $index) {
+													<div class="row">
 														<ng-container [formGroup]="p">
 															<div class="col-name cell">
 																<app-input-control
@@ -159,17 +172,20 @@
 																	(change)="saveChangeConfig()"
 																></app-input-control>
 															</div>
-															<div class="col-icon cell" *ngIf="pageConfig.canEdit">
+															@if (pageConfig.canEdit) {
+															<div class="col-icon cell">
 																<ion-icon class="clickable" color="danger" name="trash-outline" (click)="deletePeriod(idx, lineIdx)"></ion-icon>
 															</div>
+															}
 														</ng-container>
 													</div>
+													}
 												</section>
 											</div>
-
 											<!-- Mobile: form controls -->
 											<div class="forecast-cycle-lines ion-hide-sm-up">
-												<div class="forecast-cycle-line" *ngFor="let p of g.get('Lines')['controls']; let lineIdx = index;">
+												@for (p of g.get('Lines')['controls']; track p; let lineIdx = $index) {
+												<div class="forecast-cycle-line">
 													<ng-container [formGroup]="p">
 														<app-form-control
 															[field]="{id:'FromDate', label: 'From date', type : 'date', form : p}"
@@ -183,29 +199,34 @@
 															[field]="{id:'Multiply', label: 'Multiply', type : 'number', form : p}"
 															(change)="saveChangeConfig()"
 														></app-form-control>
-														<div class="forecast-cycle-delete" *ngIf="pageConfig.canEdit">
+														@if (pageConfig.canEdit) {
+														<div class="forecast-cycle-delete">
 															<ion-button fill="solid" color="danger" size="small" (click)="deletePeriod(idx, lineIdx)">
 																<ion-icon slot="start" name="trash-outline"></ion-icon>
 																{{'Delete' | translate}}
 															</ion-button>
 														</div>
+														}
 													</ng-container>
 												</div>
+												}
 											</div>
-
-											<div *ngIf="pageConfig.canEdit">
+											@if (pageConfig.canEdit) {
+											<div>
 												<ion-button fill="clear" size="small" (click)="addPeriod(idx)">
 													<ion-icon size="small" slot="start" name="add-circle-outline"></ion-icon>
 													{{ 'Add' | translate }}
 												</ion-button>
 											</div>
+											}
 										</div>
 									</ion-accordion>
+									}
 								</ion-accordion-group>
 							</ion-col>
 						</ion-row>
-
-						<ion-row class="hr-group" *ngIf="isAdvance">
+						} @if (isAdvance) {
+						<ion-row class="hr-group">
 							<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
 								<ion-list lines="none">
 									<ion-list-header class="ion-no-padding">
@@ -224,8 +245,8 @@
 								></app-filter>
 							</ion-col>
 						</ion-row>
-
-						<ion-row class="hr-group" *ngIf="item?.Id">
+						} @if (item?.Id) {
+						<ion-row class="hr-group">
 							<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
 								<ion-list-header class="ion-no-padding">
 									<ion-label color="primary">{{'Other information' | translate}}</ion-label>
@@ -241,15 +262,17 @@
 								<app-form-control [field]="{id:'Remark', type : 'textarea', label: 'Remark', form : formGroup }" (change)="saveChange()"></app-form-control>
 							</ion-col>
 						</ion-row>
+						}
 					</form>
 				</ion-grid>
 			</div>
+			}
 		</div>
 	</div>
-
-	<div class="main-view safe-max-width" *ngIf="segmentView == 's2'">
+	} @if (segmentView == 's2') {
+	<div class="main-view safe-max-width">
+		@if (segmentView == 's2') {
 		<app-data-table
-			*ngIf="segmentView == 's2'"
 			[formGroup]="formGroup"
 			class="forecast-products-table"
 			[virtualScroll]="true"
@@ -272,16 +295,15 @@
 					</div>
 				</ng-template>
 				<ng-template let-g="row" datatable-cell-template>
-					<span class="c-input disable" [title]="g.get('ItemName')?.value">
-						<ng-container *ngIf="g.get('IDItem')?.value as itemId">
-							<span>#{{ itemId }}</span>
-							<a class="clickable" [routerLink]="['/item/' + itemId]" (mousedown)="$event.stopPropagation()">
-								<ion-icon name="open-outline"></ion-icon>
-							</a>
-							&nbsp;
-						</ng-container>
-						<b *ngIf="g.get('ItemCode')?.value">{{ g.get('ItemCode').value }}</b>
-						{{ g.get('ItemName')?.value }}
+					<span class="c-input disable" [title]="$safeNavigationMigration(g.get('ItemName')?.value)">
+						@if (g.get('IDItem')?.value; as itemId) {
+						<span>#{{ itemId }}</span>
+						<a class="clickable" [routerLink]="['/item/' + itemId]" (mousedown)="$event.stopPropagation()">
+							<ion-icon name="open-outline"></ion-icon>
+						</a>
+						&nbsp; } @if (g.get('ItemCode')?.value) {
+						<b>{{ g.get('ItemCode').value }}</b>
+						} {{ g.get('ItemName')?.value }}
 					</span>
 				</ng-template>
 			</datatable-column>
@@ -289,52 +311,58 @@
 				<ng-template let-g="row" datatable-cell-template>
 					<ng-container [formGroup]="g">
 						<select formControlName="IDUoM" class="c-input c-dropdown" (change)="changeUoM(g)">
-							<option [disabled]="t.Flag" *ngFor="let t of g.controls._UoMDataSource.value" [value]="t.Id">{{ t.Name }}</option>
+							@for (t of g.controls._UoMDataSource.value; track t) {
+							<option [disabled]="t.Flag" [value]="t.Id">{{ t.Name }}</option>
+							}
 						</select>
 					</ng-container>
 				</ng-template>
 			</datatable-column>
-			<datatable-column *ngFor="let column of columnView" class="col-number forecast-qty-col" [name]="column.Title" [property]="column.Date" [canFilter]="false">
+			@for (column of columnView; track column) {
+			<datatable-column class="col-number forecast-qty-col" [name]="column.Title" [property]="column.Date" [canFilter]="false">
 				<ng-template datatable-header-template>
 					<div class="forecast-col-header" [class.has-subtitle]="column.SubTitle">
 						<span>{{ column.Title }}</span>
-						<small *ngIf="column.SubTitle">{{ column.SubTitle }}</small>
-						<span *ngIf="productViewMode === 'Revenue'" class="forecast-subtotal-value"> {{ getColumnRevenueSubtotal(column.Date) | number: '1.0-0' }} </span>
+						@if (column.SubTitle) {
+						<small>{{ column.SubTitle }}</small>
+						} @if (productViewMode === 'Revenue') {
+						<span class="forecast-subtotal-value"> {{ getColumnRevenueSubtotal(column.Date) | number: '1.0-0' }} </span>
+						}
 					</div>
 				</ng-template>
 				<ng-template let-g="row" datatable-cell-template>
-					<ng-container *ngIf="getCellForRow(g, column.Date) as c">
-						<app-input-control
-							*ngIf="productViewMode === 'Quantity'"
-							[field]="{ id: 'Quantity', label: 'Quantity', type: 'number', form: c }"
-							(change)="saveChangeDetail(c)"
-						></app-input-control>
-						<span *ngIf="productViewMode === 'Revenue'" class="c-input disable"> {{ getCellRevenue(c) | number: '1.0-0' }} </span>
-					</ng-container>
+					@if (getCellForRow(g, column.Date); as c) { @if (productViewMode === 'Quantity') {
+					<app-input-control [field]="{ id: 'Quantity', label: 'Quantity', type: 'number', form: c }" (change)="saveChangeDetail(c)"></app-input-control>
+					} @if (productViewMode === 'Revenue') {
+					<span class="c-input disable"> {{ getCellRevenue(c) | number: '1.0-0' }} </span>
+					} }
 				</ng-template>
 			</datatable-column>
-			<datatable-column class="col-icon" name="" property="value" [canFilter]="false" *ngIf="pageConfig.canEdit">
+			} @if (pageConfig.canEdit) {
+			<datatable-column class="col-icon" name="" property="value" [canFilter]="false">
 				<ng-template datatable-header-template>
-					<ion-icon
-						*ngIf="checkedRows.controls.length > 0 && pageConfig.canEdit"
-						(click)="removeSelectedItems()"
-						color="danger"
-						class="clickable"
-						name="trash"
-					></ion-icon>
+					@if (checkedRows.controls.length > 0 && pageConfig.canEdit) {
+					<ion-icon (click)="removeSelectedItems()" color="danger" class="clickable" name="trash"></ion-icon>
+					}
 				</ng-template>
 				<ng-template let-g="row" let-idx="idx" datatable-cell-template>
-					<ion-icon class="clickable" color="danger" *ngIf="pageConfig.canEdit && pageConfig.canDelete" name="trash" (click)="removeRow(g, idx)"></ion-icon>
+					@if (pageConfig.canEdit && pageConfig.canDelete) {
+					<ion-icon class="clickable" color="danger" name="trash" (click)="removeRow(g, idx)"></ion-icon>
+					}
 				</ng-template>
 			</datatable-column>
+			}
 		</app-data-table>
-		<div class="ion-padding-start" *ngIf="pageConfig.canEdit">
+		} @if (pageConfig.canEdit) {
+		<div class="ion-padding-start">
 			<ion-button fill="clear" size="small" (click)="openAddProductModal()">
 				<ion-icon slot="start" name="add-circle-outline"></ion-icon>
 				{{ 'Add products' | translate }}
 			</ion-button>
 		</div>
+		}
 	</div>
+	}
 
 	<app-page-message [itemsLength]="item? 1: 0" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 </ion-content>

@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef, Type } from '@angular/core';
-import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, Type, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -9,15 +9,14 @@ import { SALE_ForecastProvider } from 'src/app/services/static/services.service'
 
 import { lib } from 'src/app/services/static/global-functions';
 
-
 @Component({
 	selector: 'app-scenario-document-forecast-modal',
 	templateUrl: './scenario-document-forecast-modal.page.html',
 	styleUrls: ['./scenario-document-forecast-modal.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ScenarioDocumentForecastModalPage extends PageBase {
-
 	documentType;
 	idMRP;
 	status;
@@ -37,7 +36,6 @@ export class ScenarioDocumentForecastModalPage extends PageBase {
 	) {
 		super();
 		this.pageConfig.isDetailPage = false;
-
 	}
 	preLoadData(event) {
 		this.query.OrderDateFrom = new Date().toISOString().split('T')[0];
@@ -46,12 +44,11 @@ export class ScenarioDocumentForecastModalPage extends PageBase {
 		super.preLoadData(event);
 	}
 
-
 	loadedData(event) {
 		this.selectedItems = [];
-		
+
 		super.loadedData(event);
-		
+
 		if (this.selectedForecastList?.length) {
 			this.selectedForecastList.forEach((s) => {
 				let forecast = this.items.find((i) => i.Id == s.RefId);
@@ -61,19 +58,16 @@ export class ScenarioDocumentForecastModalPage extends PageBase {
 				}
 			});
 		}
-		
-		this.items = this.items.filter(item => {
 
-			const selectedItem = this.selectedForecastList.find(s => s.RefId === item.Id);
+		this.items = this.items.filter((item) => {
+			const selectedItem = this.selectedForecastList.find((s) => s.RefId === item.Id);
 			return !selectedItem || selectedItem.IsPrevent === this.status;
 		});
 	}
 	isAllChecked = false;
 	toggleSelectAll() {
-
 		this.items.forEach((i) => {
 			i.checked = this.isAllChecked;
-			
 		});
 
 		this.selectedItems = this.isAllChecked ? [...this.items] : [];

@@ -5,12 +5,15 @@
 				{{'Create purchase request' | translate}}
 				<!-- <ion-icon slot="icon-only" name="basket-outline"></ion-icon> -->
 			</ion-button>
-			<ion-button *ngIf="pageConfig.canCopyToPO && selectedCount" (click)="createPO()" title="{{'Create PO' | translate}}">
+			@if (pageConfig.canCopyToPO && selectedCount) {
+			<ion-button (click)="createPO()" title="{{'Create PO' | translate}}">
 				<ion-icon slot="icon-only" name="basket-outline"></ion-icon>
 			</ion-button>
-			<ion-button *ngIf="pageConfig.canCopyToPO" (click)="suggestVendors()" title="{{'Vendors recommendation' | translate}}">
+			} @if (pageConfig.canCopyToPO) {
+			<ion-button (click)="suggestVendors()" title="{{'Vendors recommendation' | translate}}">
 				<ion-icon slot="icon-only" name="bulb-outline"></ion-icon>
 			</ion-button>
+			}
 		</ng-container>
 	</app-toolbar>
 </ion-header>
@@ -45,46 +48,51 @@
 					<span (click)="toggleRowAll()">{{'Name' | translate}}</span>
 				</ng-template>
 				<ng-template let-i="row" datatable-cell-template>
-					<ng-container *ngFor="let w of i.levels; let k = index;"><span class="spacing" *ngIf="k>0"></span></ng-container>
-					<ion-icon
-						(click)="toggleRow(items, i, true);"
-						class="min-btn clickable"
-						[name]="!i.showdetail? 'chevron-forward-outline':'chevron-down-outline'"
-						*ngIf="i.HasChild"
-					></ion-icon>
-					<ion-icon class="min-btn clickable" [name]="''" *ngIf="!i.HasChild"></ion-icon>
+					@for (w of i.levels; track w; let k = $index) { @if (k>0) {
+					<span class="spacing"></span>
+					} } @if (i.HasChild) {
+					<ion-icon (click)="toggleRow(items, i, true);" class="min-btn clickable" [name]="!i.showdetail? 'chevron-forward-outline':'chevron-down-outline'"></ion-icon>
+					} @if (!i.HasChild) {
+					<ion-icon class="min-btn clickable" [name]="''"></ion-icon>
+					}
 					<ion-text (click)="toggleRow(items, i, true);" class="clickable" [ngClass]="i.HasChild? ('bold ') : ('')" [color]="i.Color">{{i.Name | translate}}</ion-text>
 				</ng-template>
 			</datatable-column>
 			<datatable-column class="col-mrpname" name="Item" property="ItemName">
 				<ng-template let-i="row" datatable-cell-template>
-					<span *ngIf="i.IDVendor" class="vendor-name">
+					@if (i.IDVendor) {
+					<span class="vendor-name">
 						<a [href]="'#/'+'business-partner/'+i.IDVendor" (click)="nav('business-partner/'+i.IDVendor,'forward')" title="{{'Vendor' | translate}}">
 							{{i.IDVendor}} <ion-icon name="open-outline"></ion-icon> </a
 						>&nbsp;
 					</span>
-					<span *ngIf="!i.IDVendor" class="vendor-name">
+					} @if (!i.IDVendor) {
+					<span class="vendor-name">
 						<a [href]="'#/'+'item/'+i.IDItem" (click)="nav('item/'+i.IDItem,'forward')" title="{{'Item' | translate}}">
 							{{i.IDItem}} <ion-icon name="open-outline"></ion-icon> </a
 						>&nbsp;
 					</span>
-					<ion-text>{{i.ItemName}}<small label *ngIf="i.Code"> {{i.Code}}</small></ion-text>
+					}
+					<ion-text
+						>{{i.ItemName}}@if (i.Code) {
+						<small label> {{i.Code}}</small>
+						}</ion-text
+					>
 				</ng-template>
 			</datatable-column>
-			<datatable-column class="col-number quantity" name="Quantity"  property="QuantityOrdered">
+			<datatable-column class="col-number quantity" name="Quantity" property="QuantityOrdered">
 				<ng-template let-i="row" datatable-cell-template> <span>{{i.QuantityOrdered| number: '1.2-2' }}</span><small label> {{i.UoMName}}</small> </ng-template>
 			</datatable-column>
 			<datatable-column class="col-date" format="dd/MM/yy" name="DueDate" property="DueDate"></datatable-column>
 			<datatable-column class="col-check" name="Prefer vendor" property="Id">
 				<ng-template let-i="row" datatable-cell-template>
-					<input [disabled]="submitAttempt" *ngIf="i?.IDVendor" class="c-checkbox" type="checkbox" [(ngModel)]="i.checked" (change)="changeVendor(i)" />
+					@if (i?.IDVendor) {
+					<input [disabled]="submitAttempt" class="c-checkbox" type="checkbox" [(ngModel)]="i.checked" (change)="changeVendor(i)" />
+					}
 				</ng-template>
 			</datatable-column>
 			<datatable-column class="col-number" name="Price" property="Price">
-				<ng-template let-i="row" datatable-cell-template>
-					{{i?.PriceText}}
-				</ng-template>
-				
+				<ng-template let-i="row" datatable-cell-template> {{i?.PriceText}} </ng-template>
 			</datatable-column>
 			<datatable-column class="col-number" name="MOQ" property="MOQ"> </datatable-column>
 			<datatable-column class="col-number" name="Order multiple" property="OrderMultiple"> </datatable-column>
@@ -93,12 +101,12 @@
 			<datatable-column class="col-number" name="Tolerance days" property="ToleranceDays"> </datatable-column>
 
 			<!-- <datatable-column *ngIf="pageConfig.canEdit" class="col-icon" name="" property="Id">
-				<ng-template let-i="row" datatable-cell-template>
-					<ion-button *ngIf="!i._isHasWebContent && !i._isWebContent" (click)="nav('/help/' + i.Code)" size="small" title="{{'Add' | translate}}" fill="clear">
-						<ion-icon slot="icon-only" name="pencil"></ion-icon>
-					</ion-button>
-				</ng-template>
-			</datatable-column> -->
+          <ng-template let-i="row" datatable-cell-template>
+            <ion-button *ngIf="!i._isHasWebContent && !i._isWebContent" (click)="nav('/help/' + i.Code)" size="small" title="{{'Add' | translate}}" fill="clear">
+              <ion-icon slot="icon-only" name="pencil"></ion-icon>
+            </ion-button>
+          </ng-template>
+        </datatable-column> -->
 		</app-data-table>
 	</div>
 </ion-content>

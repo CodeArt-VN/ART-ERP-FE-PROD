@@ -1,6 +1,6 @@
 import { Location } from '@angular/common';
-import { Component } from '@angular/core';
-import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular/lazy';
 import { SortConfig } from 'src/app/interfaces/options-interface';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -11,6 +11,7 @@ import { ItemReplacementGroupDetailPage } from '../item-replacement-group-detail
 	selector: 'app-item-replacement-group',
 	templateUrl: 'item-replacement-group.page.html',
 	styleUrls: ['item-replacement-group.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ItemReplacementGroupPage extends PageBase {
@@ -48,7 +49,7 @@ export class ItemReplacementGroupPage extends PageBase {
 			component: ItemReplacementGroupDetailPage,
 			componentProps: {
 				id: i.Id,
-				item: i
+				item: i,
 			},
 			cssClass: 'modal90',
 		});

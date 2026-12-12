@@ -1,6 +1,6 @@
 import { PROD_OrderDetailProvider, PROD_OrderProvider } from './../../../services/static/services.service';
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { NavController, LoadingController, AlertController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, LoadingController, AlertController, PopoverController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -15,6 +15,7 @@ import { catchError, distinctUntilChanged, switchMap, tap } from 'rxjs/operators
 	selector: 'app-production-order-detail',
 	templateUrl: './production-order-detail.page.html',
 	styleUrls: ['./production-order-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ProductionOrderDetailPage extends PageBase {
@@ -161,7 +162,7 @@ export class ProductionOrderDetailPage extends PageBase {
 								Skip: 0,
 								SkipMCP: true,
 								SkipAddress: true,
-								Keyword: term
+								Keyword: term,
 							})
 							.pipe(
 								catchError(() => of([])), // empty list on error

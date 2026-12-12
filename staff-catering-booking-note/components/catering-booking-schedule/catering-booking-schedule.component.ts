@@ -1,7 +1,7 @@
-import { Component, ChangeDetectorRef, Input, Output, EventEmitter } from '@angular/core';
+import { Component, ChangeDetectorRef, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, FormControl, FormArray } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { AlertController, LoadingController, PopoverController, NavController } from '@ionic/angular';
+import { AlertController, LoadingController, PopoverController, NavController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
 import { ApiSetting } from 'src/app/services/static/api-setting';
@@ -12,6 +12,7 @@ import { HRM_StaffScheduleProvider } from 'src/app/services/static/services.serv
 	selector: 'app-catering-booking-schedule',
 	templateUrl: './catering-booking-schedule.component.html',
 	styleUrls: ['./catering-booking-schedule.component.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class CateringBookingScheduleComponent extends PageBase {

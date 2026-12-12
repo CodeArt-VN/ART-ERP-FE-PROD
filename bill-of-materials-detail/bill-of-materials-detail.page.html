@@ -1,35 +1,43 @@
 <ion-header [translucent]="true">
 	<app-toolbar [page]="this">
-		<div *ngIf="pageConfig.canEdit && this.id">
+		@if (pageConfig.canEdit && this.id) {
+		<div>
 			<ion-button (click)="exportClick()" title="{{'Export component' | translate}}">
 				<ion-icon slot="icon-only" name="cloud-download-outline"></ion-icon>
 			</ion-button>
 			<ion-button (click)="importClick()" title="{{'Import component' | translate}}">
 				<ion-icon slot="icon-only" name="cloud-upload-outline"></ion-icon>
 			</ion-button>
-
 			<ion-button (click)="addOrderLine({ Type: 'CTItem', IDBOM: item.Id, Id: 0, AdditionalQuantity: 0, IssueMethod: 'Backflush'  })" title="{{'Add product' | translate}}">
 				<ion-icon slot="icon-only" name="add-circle-outline"></ion-icon>
 			</ion-button>
 			<span class="split ion-hide-sm-down">|</span>
 		</div>
-		<ion-button (click)="printBOM()" title="{{'Print BOM' | translate}}" *ngIf="pageConfig.canPrint">
+		} @if (pageConfig.canPrint) {
+		<ion-button (click)="printBOM()" title="{{'Print BOM' | translate}}">
 			<ion-icon slot="icon-only" name="print"></ion-icon>
 		</ion-button>
+		}
 	</app-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true" appScrollbarTheme class="ion-padding">
 	<div id="order-detail-page" style="position: absolute"></div>
 	<form [formGroup]="formGroup">
-		<ion-row class="hr-group ion-no-padding caption" *ngIf="isMobile">
+		@if (isMobile) {
+		<ion-row class="hr-group ion-no-padding caption">
 			<ion-col size="12" size-sm="12" size-md="12" size-xl="12">
 				<ion-list-header class="ion-no-padding">
-					<ion-label color="primary">{{'BOM' | translate}} <span *ngIf="id">#{{id}}</span> </ion-label>
+					<ion-label color="primary"
+						>{{'BOM' | translate}} @if (id) {
+						<span>#{{id}}</span>
+						}
+					</ion-label>
 				</ion-list-header>
 			</ion-col>
 		</ion-row>
-		<ion-row class="hr-group ion-no-padding mobile-screen" *ngIf="segmentView.Page == 's2'">
+		} @if (segmentView.Page == 's2') {
+		<ion-row class="hr-group ion-no-padding mobile-screen">
 			<ion-col size="12" size-sm="6" size-xl="6">
 				<app-form-control [field]="{id :'Quantity', label:'BOM for', type:'number', form:formGroup }" (change)="saveChange()"> </app-form-control>
 			</ion-col>
@@ -37,8 +45,10 @@
 				<app-form-control [field]="{id :'BatchSize', label:'Quantity/batch', type:'number', form:formGroup }" (change)="saveChange()"> </app-form-control>
 			</ion-col>
 		</ion-row>
+		}
 	</form>
-	<ion-toolbar *ngIf="isMobile" color="primary" class="bomtabs">
+	@if (isMobile) {
+	<ion-toolbar color="primary" class="bomtabs">
 		<ion-segment scrollable="true" (ionChange)="segmentChanged($event)" [value]="segmentView.Page">
 			<ion-segment-button value="s1">
 				<ion-label>{{'General information' | translate}}</ion-label>
@@ -48,17 +58,21 @@
 			</ion-segment-button>
 		</ion-segment>
 	</ion-toolbar>
-	<div class="main-view" *ngIf="item && pageConfig.showSpinner==false">
-		<div *ngIf="segmentView.Page == 's1'">
+	} @if (item && pageConfig.showSpinner==false) {
+	<div class="main-view">
+		@if (segmentView.Page == 's1') {
+		<div>
 			<div [ngClass]="{'row-full shadow full-screen mobile-screen': isMobile}">
 				<ion-grid fixed>
 					<form [formGroup]="formGroup">
 						<ion-row class="hr-group ion-no-padding">
-							<ion-col [size]="isMobile ? 12: 4" *ngIf="!isMobile">
+							@if (!isMobile) {
+							<ion-col [size]="isMobile ? 12: 4">
 								<ion-list-header class="ion-no-padding">
 									<ion-label color="primary"
-										>{{'BOM' | translate}}
-										<span *ngIf="id">#{{id}}</span>
+										>{{'BOM' | translate}} @if (id) {
+										<span>#{{id}}</span>
+										}
 									</ion-label>
 								</ion-list-header>
 								<ion-item class="ion-no-padding" lines="none">
@@ -78,46 +92,49 @@
 									</ion-label>
 								</ion-item>
 							</ion-col>
+							}
 							<ion-col [size]="isMobile ? 12: 4">
 								<app-form-control
 									[field]="{id :'IDItem', label:'Finished goods',dataSource:_IDItemDataSource, type:'ng-select-item',bindValue:'Id', bindLabel:'Name', form:formGroup }"
 									(change)="IDItemChange($event)"
 								>
 								</app-form-control>
-
 								<app-form-control [field]="{id :'BatchSize', label:'Quantity/batch', type:'number', form:formGroup }" (change)="saveChange()"> </app-form-control>
 							</ion-col>
-
 							<ion-col [size]="isMobile ? 12: 4">
 								<app-form-control
 									[field]="{id :'Type', label:'Classification', type:'ng-select-level',dataSource:typeList, bindLabel:'Name',bindValue:'Code', form:formGroup ,  placeholder:'Search'}"
 									(controlChange)="saveChange()"
 								>
 								</app-form-control>
+								@if (pageConfig.canViewPrice) {
 								<app-form-control
-									*ngIf="pageConfig.canViewPrice"
 									[field]="{id :'IDPriceList', label:'Selling price list', type:'ng-select-level',dataSource:priceList, bindLabel:'Name',bindValue:'Id', form:formGroup ,  placeholder:'Select price list'}"
 									(controlChange)="changePriceList()"
 								>
 								</app-form-control>
+								} @if (pageConfig.canViewStdCost) {
 								<app-form-control
-									*ngIf="pageConfig.canViewStdCost"
 									[field]="{id :'IDStdCostPriceList', label:'BOM price list', type:'ng-select-level',dataSource:priceList, bindLabel:'Name',bindValue:'Id', form:formGroup ,  placeholder:'Select price list'}"
 									(controlChange)="changePriceList()"
 								>
 								</app-form-control>
+								}
 							</ion-col>
 						</ion-row>
 					</form>
 				</ion-grid>
 			</div>
-			<div *ngIf="!isMobile" class="row-full shadow full-screen" [ngClass]="{'mobile-screen': isMobile}">
+			@if (!isMobile) {
+			<div class="row-full shadow full-screen" [ngClass]="{'mobile-screen': isMobile}">
 				<form [formGroup]="formGroup">
 					<ng-container formArrayName="Groups">
 						<div class="table-contain">
 							<section class="table" style="min-width: 1270px">
 								<header class="bold" style="padding-right: 0">
-									<div class="col-reorder cell" *ngIf="pageConfig.canEdit"></div>
+									@if (pageConfig.canEdit) {
+									<div class="col-reorder cell"></div>
+									}
 									<div class="col-id cell">#</div>
 									<div class="col-uom cell">{{'Type' | translate}}</div>
 									<div class="col-name cell">{{'Component' | translate}}</div>
@@ -133,201 +150,216 @@
 									<div class="col-qty cell">{{'Max select' | translate}}</div>
 									<div class="col-qty cell">{{'Max quantity' | translate}}</div>
 									<div class="col-total cell">{{'Extra price' | translate}}</div>
-									}
-									<div class="col-total cell" *ngIf="pageConfig.canViewPrice">
-										<small class="clickable" (click)="resetPrice()" *ngIf="pageConfig.canEditPrice">{{'Reset' | translate}}</small>
-										{{'Price' | translate}}
+									} @if (pageConfig.canViewPrice) {
+									<div class="col-total cell">
+										@if (pageConfig.canEditPrice) {
+										<small class="clickable" (click)="resetPrice()">{{'Reset' | translate}}</small>
+										} {{'Price' | translate}}
 									</div>
-									<div class="col-total cell" *ngIf="pageConfig.canViewPrice">{{'Total price' | translate}}</div>
-									<div class="col-total cell" *ngIf="pageConfig.canViewStdCost">{{'Std Cost' | translate}}</div>
-									<div class="col-total cell" *ngIf="pageConfig.canViewStdCost">{{'Total Std Cost' | translate}}</div>
-									<div class="col-del cell" *ngIf="pageConfig.canEdit"></div>
+									} @if (pageConfig.canViewPrice) {
+									<div class="col-total cell">{{'Total price' | translate}}</div>
+									} @if (pageConfig.canViewStdCost) {
+									<div class="col-total cell">{{'Std Cost' | translate}}</div>
+									} @if (pageConfig.canViewStdCost) {
+									<div class="col-total cell">{{'Total Std Cost' | translate}}</div>
+									} @if (pageConfig.canEdit) {
+									<div class="col-del cell"></div>
+									}
 								</header>
 								<ion-reorder-group (ionItemReorder)="doReorder($event, formGroup.get('Groups')['controls'])" [disabled]="!pageConfig.canEdit">
-									<ng-container *ngFor="let g of formGroup.get('Groups')['controls']; let idx = index;">
-										<ng-container [formGroup]="g">
-											<div class="row" [ngClass]="{'header': g.controls.Type.value=='CTStage'}">
-												<ion-reorder slot="start"></ion-reorder>
-												<div class="col-id cell">{{idx+1}}</div>
-
+									@for (g of formGroup.get('Groups')['controls']; track g; let idx = $index) {
+									<ng-container [formGroup]="g">
+										<div class="row" [ngClass]="{'header': g.controls.Type.value=='CTStage'}">
+											<ion-reorder slot="start"></ion-reorder>
+											<div class="col-id cell">{{idx+1}}</div>
+											<div class="col-uom cell">
 												<div class="col-uom cell">
-													<div class="col-uom cell">
-														<select
-															formControlName="Type"
-															[attr.disabled]="(!pageConfig.canEdit || submitAttempt)?'':null"
-															class="c-input c-dropdown"
-															(change)="changedType(g)"
-														>
-															<option [disabled]="t.Flag" *ngFor="let t of componentTypeList" [value]="t.Code">{{t.Name}}</option>
-														</select>
-													</div>
-												</div>
-												<ng-container *ngIf="g.controls.Type.value!='CTItem' && g.controls.Type.value!='Item'">
-													<div class="col-name cell">
-														<input
-															formControlName="Name"
-															[readonly]="!pageConfig.canEdit || submitAttempt"
-															(change)="saveChange()"
-															class="c-input ion-text-left"
-														/>
-													</div>
-												</ng-container>
-												<ng-container *ngIf="g.controls.Type.value=='Group'">
-													<div class="col-uom cell"></div>
-													<div class="col-qty cell"></div>
-													<div class="col-qty cell"></div>
-													<div class="col-uom cell"></div>
-													<div class="col-uom cell"></div>
-													@if(item.Type=='Sales' || item.Type=='BTSales'){
-													<div class="col-checkbox-custom cell">
-														<app-input-control [field]="{id :'IsRequired', label:'Required', type:'checkbox', form:g }" (change)="saveChange()">
-														</app-input-control>
-													</div>
-													<div class="col-checkbox-custom cell">
-														<app-input-control
-															[field]="{id :'AllowMultiple', label:'Allow multiple', type:'checkbox', form:g }"
-															(change)="saveChange()"
-														></app-input-control>
-													</div>
-													<div class="col-qty cell">
-														<app-input-control
-															[field]="{id :'MinSelect', label:'Min select', type:'number', form:g }"
-															(change)="saveChange()"
-														></app-input-control>
-													</div>
-													<div class="col-qty cell">
-														<app-input-control
-															[field]="{id :'MaxSelect', label:'Max select', type:'number', form:g }"
-															(change)="saveChange()"
-														></app-input-control>
-													</div>
-															<div class="col-qty cell">
-														<app-input-control
-															[field]="{id :'MaxQuantity', label:'Max select', type:'number', form:g }"
-															(change)="saveChange()"
-														></app-input-control>
-													</div>
-													<div class="col-total cell"></div>
-													}
-													<div class="col-total cell" *ngIf="pageConfig.canViewPrice"></div>
-													<div class="col-total cell" *ngIf="pageConfig.canViewPrice"></div>
-													<div class="col-total cell" *ngIf="pageConfig.canViewStdCost"></div>
-													<div class="col-total cell" *ngIf="pageConfig.canViewStdCost"></div>
-												</ng-container>
-												<ng-container *ngIf="g.controls.Type.value=='CTItem' || g.controls.Type.value=='Item'">
-													<div class="col-name cell">
-														<app-input-control
-															[field]="{id :'IDItem', label:'Component', type:'ng-select-item', dataSource:g.controls._IDItemDataSource.value, bindValue:'Id', bindLabel:'Name', form:g, appendTo:'#order-detail-page', placeholder:'Search for name or product code', virtualScroll:true }"
-															(change)="changedIDItem(g,$event)"
-														></app-input-control>
-													</div>
-													<div class="col-uom cell">
-														<select
-															formControlName="IDUoM"
-															[attr.disabled]="(!pageConfig.canEdit || submitAttempt)?'':null"
-															class="c-input c-dropdown"
-															(change)="changedIDUoM(g)"
-														>
-															<option [disabled]="t.Flag" *ngFor="let t of g.controls._UoMs.value" [value]="t.Id">{{t.Name}}</option>
-														</select>
-													</div>
-													<div class="col-qty cell">
-														<input
-															formControlName="Quantity"
-															[readonly]="!pageConfig.canEdit || submitAttempt"
-															(focus)="$event.target.select()"
-															(change)="saveChange()"
-															class="c-input"
-															type="number"
-															[min]="0.000000001"
-															[max]="999999999999999999"
-															onkeydown="return event.keyCode !== 190"
-														/>
-													</div>
-													<div class="col-qty cell">
-														<input
-															formControlName="AdditionalQuantity"
-															[readonly]="!pageConfig.canEdit || submitAttempt"
-															(focus)="$event.target.select()"
-															(change)="saveChange()"
-															class="c-input"
-															type="number"
-															[min]="0"
-															[max]="999999999999999999"
-															onkeydown="return event.keyCode !== 190"
-														/>
-													</div>
-													<div class="col-uom cell">
-														<select
-															formControlName="IssueMethod"
-															[attr.disabled]="(!pageConfig.canEdit || submitAttempt)?'':null"
-															class="c-input c-dropdown"
-															(change)="saveChange()"
-														>
-															<option [disabled]="t.Flag" *ngFor="let t of issueMethodList" [value]="t.Code">{{t.Name}}</option>
-														</select>
-													</div>
-													<div class="col-uom cell"  *ngIf="pageConfig.canEdit" (click)="showReplacement(g)">
-														<ion-icon class="min-btn" name="grid-outline"></ion-icon>
-													</div>
-													@if(item.Type=='Sales' || item.Type=='BTSales'){
-													<div class="col-checkbox-custom cell"></div>
-													<div class="col-checkbox-custom cell"></div>
-													<div class="col-qty cell"></div>
-													<div class="col-qty cell"></div>
-													<div class="col-qty cell">
-														<app-input-control
-															[field]="{id :'MaxQuantity', label:'Max quantity', type:'number', form:g }"
-															(change)="saveChange()"
-														></app-input-control>
-													</div>
-													<div class="col-total cell">
-														<app-input-control
-															[field]="{id :'ExtraPrice', label:'Extra price', type:'number', form:g }"
-															(change)="saveChange()"
-														></app-input-control>
-													</div>
-													}
-													<div class="col-total cell" *ngIf="pageConfig.canViewPrice">
-														<input
-															formControlName="UoMPrice"
-															class="c-input"
-															[readonly]="!(pageConfig.canEdit && pageConfig.canEditPrice)"
-															(focus)="$event.target.select()"
-															(change)="saveChange()"
-															mask="separator.0"
-															thousandSeparator=","
-															[allowNegativeNumbers]="false"
-														/>
-													</div>
-													<div class="col-total cell disable" *ngIf="pageConfig.canViewPrice">{{ (g.controls.TotalPrice.value ) | number: '1.0-0'}}</div>
-													<div class="col-total cell disable" *ngIf="pageConfig.canViewStdCost">{{ g.controls.StdCost.value | number: '1.0-0'}}</div>
-													<div class="col-total cell disable" *ngIf="pageConfig.canViewStdCost">
-														{{ (g.controls.TotalStdCost.value ) | number: '1.0-0'}}
-													</div>
-												</ng-container>
-												<div class="col-del cell" *ngIf="pageConfig.canEdit" (click)="removeOrderLine(idx, true)">
-													<ion-icon color="danger" class="min-btn" name="trash-outline"></ion-icon>
+													<select
+														formControlName="Type"
+														[attr.disabled]="(!pageConfig.canEdit || submitAttempt)?'':null"
+														class="c-input c-dropdown"
+														(change)="changedType(g)"
+													>
+														@for (t of componentTypeList; track t) {
+														<option [disabled]="t.Flag" [value]="t.Code">{{t.Name}}</option>
+														}
+													</select>
 												</div>
 											</div>
-										</ng-container>
+											@if (g.controls.Type.value!='CTItem' && g.controls.Type.value!='Item') {
+											<div class="col-name cell">
+												<input
+													formControlName="Name"
+													[readonly]="!pageConfig.canEdit || submitAttempt"
+													(change)="saveChange()"
+													class="c-input ion-text-left"
+												/>
+											</div>
+											} @if (g.controls.Type.value=='Group') {
+											<div class="col-uom cell"></div>
+											<div class="col-qty cell"></div>
+											<div class="col-qty cell"></div>
+											<div class="col-uom cell"></div>
+											<div class="col-uom cell"></div>
+											@if(item.Type=='Sales' || item.Type=='BTSales'){
+											<div class="col-checkbox-custom cell">
+												<app-input-control [field]="{id :'IsRequired', label:'Required', type:'checkbox', form:g }" (change)="saveChange()">
+												</app-input-control>
+											</div>
+											<div class="col-checkbox-custom cell">
+												<app-input-control
+													[field]="{id :'AllowMultiple', label:'Allow multiple', type:'checkbox', form:g }"
+													(change)="saveChange()"
+												></app-input-control>
+											</div>
+											<div class="col-qty cell">
+												<app-input-control
+													[field]="{id :'MinSelect', label:'Min select', type:'number', form:g }"
+													(change)="saveChange()"
+												></app-input-control>
+											</div>
+											<div class="col-qty cell">
+												<app-input-control
+													[field]="{id :'MaxSelect', label:'Max select', type:'number', form:g }"
+													(change)="saveChange()"
+												></app-input-control>
+											</div>
+											<div class="col-qty cell">
+												<app-input-control
+													[field]="{id :'MaxQuantity', label:'Max select', type:'number', form:g }"
+													(change)="saveChange()"
+												></app-input-control>
+											</div>
+											<div class="col-total cell"></div>
+											} @if (pageConfig.canViewPrice) {
+											<div class="col-total cell"></div>
+											} @if (pageConfig.canViewPrice) {
+											<div class="col-total cell"></div>
+											} @if (pageConfig.canViewStdCost) {
+											<div class="col-total cell"></div>
+											} @if (pageConfig.canViewStdCost) {
+											<div class="col-total cell"></div>
+											} } @if (g.controls.Type.value=='CTItem' || g.controls.Type.value=='Item') {
+											<div class="col-name cell">
+												<app-input-control
+													[field]="{id :'IDItem', label:'Component', type:'ng-select-item', dataSource:g.controls._IDItemDataSource.value, bindValue:'Id', bindLabel:'Name', form:g, appendTo:'#order-detail-page', placeholder:'Search for name or product code', virtualScroll:true }"
+													(change)="changedIDItem(g,$event)"
+												></app-input-control>
+											</div>
+											<div class="col-uom cell">
+												<select
+													formControlName="IDUoM"
+													[attr.disabled]="(!pageConfig.canEdit || submitAttempt)?'':null"
+													class="c-input c-dropdown"
+													(change)="changedIDUoM(g)"
+												>
+													@for (t of g.controls._UoMs.value; track t) {
+													<option [disabled]="t.Flag" [value]="t.Id">{{t.Name}}</option>
+													}
+												</select>
+											</div>
+											<div class="col-qty cell">
+												<input
+													formControlName="Quantity"
+													[readonly]="!pageConfig.canEdit || submitAttempt"
+													(focus)="$event.target.select()"
+													(change)="saveChange()"
+													class="c-input"
+													type="number"
+													[min]="0.000000001"
+													[max]="999999999999999999"
+													onkeydown="return event.keyCode !== 190;"
+												/>
+											</div>
+											<div class="col-qty cell">
+												<input
+													formControlName="AdditionalQuantity"
+													[readonly]="!pageConfig.canEdit || submitAttempt"
+													(focus)="$event.target.select()"
+													(change)="saveChange()"
+													class="c-input"
+													type="number"
+													[min]="0"
+													[max]="999999999999999999"
+													onkeydown="return event.keyCode !== 190;"
+												/>
+											</div>
+											<div class="col-uom cell">
+												<select
+													formControlName="IssueMethod"
+													[attr.disabled]="(!pageConfig.canEdit || submitAttempt)?'':null"
+													class="c-input c-dropdown"
+													(change)="saveChange()"
+												>
+													@for (t of issueMethodList; track t) {
+													<option [disabled]="t.Flag" [value]="t.Code">{{t.Name}}</option>
+													}
+												</select>
+											</div>
+											@if (pageConfig.canEdit) {
+											<div class="col-uom cell" (click)="showReplacement(g)">
+												<ion-icon class="min-btn" name="grid-outline"></ion-icon>
+											</div>
+											} @if(item.Type=='Sales' || item.Type=='BTSales'){
+											<div class="col-checkbox-custom cell"></div>
+											<div class="col-checkbox-custom cell"></div>
+											<div class="col-qty cell"></div>
+											<div class="col-qty cell"></div>
+											<div class="col-qty cell">
+												<app-input-control
+													[field]="{id :'MaxQuantity', label:'Max quantity', type:'number', form:g }"
+													(change)="saveChange()"
+												></app-input-control>
+											</div>
+											<div class="col-total cell">
+												<app-input-control
+													[field]="{id :'ExtraPrice', label:'Extra price', type:'number', form:g }"
+													(change)="saveChange()"
+												></app-input-control>
+											</div>
+											} @if (pageConfig.canViewPrice) {
+											<div class="col-total cell">
+												<input
+													formControlName="UoMPrice"
+													class="c-input"
+													[readonly]="!(pageConfig.canEdit && pageConfig.canEditPrice)"
+													(focus)="$event.target.select()"
+													(change)="saveChange()"
+													mask="separator.0"
+													thousandSeparator=","
+													[allowNegativeNumbers]="false"
+												/>
+											</div>
+											} @if (pageConfig.canViewPrice) {
+											<div class="col-total cell disable">{{ (g.controls.TotalPrice.value ) | number: '1.0-0'}}</div>
+											} @if (pageConfig.canViewStdCost) {
+											<div class="col-total cell disable">{{ g.controls.StdCost.value | number: '1.0-0'}}</div>
+											} @if (pageConfig.canViewStdCost) {
+											<div class="col-total cell disable">{{ (g.controls.TotalStdCost.value ) | number: '1.0-0'}}</div>
+											} } @if (pageConfig.canEdit) {
+											<div class="col-del cell" (click)="removeOrderLine(idx, true)">
+												<ion-icon color="danger" class="min-btn" name="trash-outline"></ion-icon>
+											</div>
+											}
+										</div>
 									</ng-container>
+									}
 								</ion-reorder-group>
-								<div class="row" *ngIf="pageConfig.canEdit && item?.Groups?.length > 1">
-									<div
-										class="col-id cell"
-										*ngIf="pageConfig.canEdit"
-										(click)="addOrderLine({ Type: 'CTItem', IDBOM: item.Id, Id: 0, AdditionalQuantity: 0, IssueMethod: 'Backflush'  })"
-									>
+								@if (pageConfig.canEdit && item?.Groups?.length > 1) {
+								<div class="row">
+									@if (pageConfig.canEdit) {
+									<div class="col-id cell" (click)="addOrderLine({ Type: 'CTItem', IDBOM: item.Id, Id: 0, AdditionalQuantity: 0, IssueMethod: 'Backflush'  })">
 										<ion-icon class="min-btn" title="{{'Add product' | translate}}" name="add-circle-outline"></ion-icon>
 									</div>
-									<div class="col-id cell" *ngIf="!pageConfig.canEdit"></div>
+									} @if (!pageConfig.canEdit) {
+									<div class="col-id cell"></div>
+									}
 									<div class="col-name cell">
-										<b
-											*ngIf="pageConfig.canEdit && this.id"
-											(click)="addOrderLine({ Type: 'CTItem', IDBOM: item.Id, Id: 0, AdditionalQuantity: 0, IssueMethod: 'Backflush'  })"
+										@if (pageConfig.canEdit && this.id) {
+										<b (click)="addOrderLine({ Type: 'CTItem', IDBOM: item.Id, Id: 0, AdditionalQuantity: 0, IssueMethod: 'Backflush'  })"
 											>{{'Add component' | translate}}</b
 										>
+										}
 									</div>
 									<div class="col-uom cell">
 										<div style="height: 35px"></div>
@@ -347,24 +379,30 @@
 									<div class="col-total cell">
 										<b>Tổng cộng:</b>
 									</div>
-									<div class="col-total cell disable" *ngIf="pageConfig.canViewPrice">
+									@if (pageConfig.canViewPrice) {
+									<div class="col-total cell disable">
 										<b>{{ item.TotalPrice | number: '1.0-0' }}</b>
 									</div>
-									<div class="col-total cell disable" *ngIf="pageConfig.canViewStdCost">
+									} @if (pageConfig.canViewStdCost) {
+									<div class="col-total cell disable">
 										<b></b>
 									</div>
-									<div class="col-total cell disable" *ngIf="pageConfig.canViewStdCost">
+									} @if (pageConfig.canViewStdCost) {
+									<div class="col-total cell disable">
 										<b>{{ item.TotalStdCost | number: '1.0-0' }}</b>
 									</div>
-									<div class="col-del cell disable" *ngIf="pageConfig.canEdit"></div>
+									} @if (pageConfig.canEdit) {
+									<div class="col-del cell disable"></div>
+									}
 								</div>
+								}
 							</section>
 						</div>
 					</ng-container>
 				</form>
-
 				<div class="table-contain">
-					<div class="row" *ngIf="pageConfig.canEdit && this.id && item?.Groups?.length < 2">
+					@if (pageConfig.canEdit && this.id && item?.Groups?.length < 2) {
+					<div class="row">
 						<div class="cell">
 							<ion-button
 								fill="clear"
@@ -376,243 +414,259 @@
 							</ion-button>
 						</div>
 					</div>
+					}
 				</div>
 			</div>
+			}
 		</div>
-		<div *ngIf="segmentView.Page == 's2'">
+		} @if (segmentView.Page == 's2') {
+		<div>
 			<div class="row-full shadow full-screen" [ngClass]="{'mobile-screen': isMobile}">
 				<form [formGroup]="formGroup">
 					<ng-container formArrayName="Groups">
 						<!-- mobile version -->
-						<div *ngIf="isMobile" style="min-height: calc(100vh - 410px)">
+						@if (isMobile) {
+						<div style="min-height: calc(100vh - 410px)">
 							<ion-card class="bom-details ion-no-margin">
-								<ng-container *ngFor="let g of formGroup.get('Groups')['controls']; let idx = index;">
-									<ng-container [formGroup]="g">
-										<ion-card-content class="info barcode" [ngClass]="{'ctheader': g.controls.Type.value=='CTStage'}">
-											<ng-container *ngIf="g.controls.Type.value!='CTItem'">
-												<div [ngClass]="{'ct-other': g.controls.Type.value!='CTStage', 'ct-stage': g.controls.Type.value=='CTStage'}">
-													<div class="ct-del-item" *ngIf="pageConfig.canEdit" (click)="removeOrderLine(idx, false)">
-														<ion-icon color="danger" class="min-btn" name="trash-outline"></ion-icon>
-													</div>
-													<select formControlName="Type" class="c-dropdown" (change)="changedType(g)">
-														<option [disabled]="t.Flag" *ngFor="let t of componentTypeList" [value]="t.Code">{{t.Name}}</option>
-													</select>
-													<input
-														*ngIf="g.controls.Type.value=='CTStage'"
-														formControlName="Name"
-														[readonly]="!pageConfig.canEdit || submitAttempt || item.Status=='Palletized'"
-														class="c-input ion-text-left"
-													/>
-													<ion-textarea
-														*ngIf="g.controls.Type.value!='CTStage'"
-														formControlName="Name"
-														[readonly]="!pageConfig.canEdit || submitAttempt || item.Status=='Palletized'"
-														class="c-text-area ion-text-left"
-													></ion-textarea>
-												</div>
-											</ng-container>
-											<ng-container *ngIf="g.controls.Type.value=='CTItem' || g.controls.Type.value=='Item'">
-												<div class="ct-item">
-													<div class="ct-del-item" *ngIf="pageConfig.canEdit" (click)="removeOrderLine(idx, false)">
-														<ion-icon color="danger" class="min-btn" name="trash-outline"></ion-icon>
-													</div>
-													<select formControlName="Type" class="c-input c-dropdown" (change)="changedType(g)">
-														<option [disabled]="t.Flag" *ngFor="let t of componentTypeList" [value]="t.Code">{{t.Name}}</option>
-													</select>
-													<br />
-													<app-input-control
-														[field]="{id :'IDItem', label:'Component', type:'ng-select-item', dataSource:g.controls._IDItemDataSource, bindValue:'Id', bindLabel:'Name', form:g, appendTo:'#order-detail-page', placeholder:'Search for name or product code', virtualScroll:true }"
-														(change)="changedIDItem(g,$event)"
-													></app-input-control>
-													<!-- <ng-select
-														formControlName="_Item"
-														appendTo="#order-detail-page"
-														[readonly]="!pageConfig.canEdit || submitAttempt || item.Status=='Palletized'"
-														class="c-input"
-														(change)="changedIDItem(g, $event)"
-														[labelForId]="'IDItem'+idx"
-														[items]="g.controls._ItemDataSource.value | async"
-														[typeahead]="g.controls._ItemSearchInput.value"
-														[loading]="g.controls._ItemSearchLoading.value"
-														[virtualScroll]="true"
-														bindLabel="Name"
-														placeholder="{{'Search for name or product code' | translate}}"
-													>
-														<ng-template ng-label-tmp let-i="item">
-															<b *ngIf="i.Code" [title]="i.Id"> {{i.Code}} </b>
-															{{i.Name}}
-														</ng-template>
-														<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-															<div *ngIf="i">
-																<div>
-																	<span [ngOptionHighlight]="search">{{i.Name}}</span>
-																</div>
-																<small
-																	>#<b><span class="important" [ngOptionHighlight]="search">{{i.Id}} - {{i.Code}}</span></b></small
-																>
-															</div>
-														</ng-template>
-													</ng-select> -->
-												</div>
-
-												<div slot="start" class="c-quantity">
-													<ion-badge class="ion-text-lowercase" slot="start">
+								@for (g of formGroup.get('Groups')['controls']; track g; let idx = $index) {
+								<ng-container [formGroup]="g">
+									<ion-card-content class="info barcode" [ngClass]="{'ctheader': g.controls.Type.value=='CTStage'}">
+										@if (g.controls.Type.value!='CTItem') {
+										<div [ngClass]="{'ct-other': g.controls.Type.value!='CTStage', 'ct-stage': g.controls.Type.value=='CTStage'}">
+											@if (pageConfig.canEdit) {
+											<div class="ct-del-item" (click)="removeOrderLine(idx, false)">
+												<ion-icon color="danger" class="min-btn" name="trash-outline"></ion-icon>
+											</div>
+											}
+											<select formControlName="Type" class="c-dropdown" (change)="changedType(g)">
+												@for (t of componentTypeList; track t) {
+												<option [disabled]="t.Flag" [value]="t.Code">{{t.Name}}</option>
+												}
+											</select>
+											@if (g.controls.Type.value=='CTStage') {
+											<input
+												formControlName="Name"
+												[readonly]="!pageConfig.canEdit || submitAttempt || item.Status=='Palletized'"
+												class="c-input ion-text-left"
+											/>
+											} @if (g.controls.Type.value!='CTStage') {
+											<ion-textarea
+												formControlName="Name"
+												[readonly]="!pageConfig.canEdit || submitAttempt || item.Status=='Palletized'"
+												class="c-text-area ion-text-left"
+											></ion-textarea>
+											}
+										</div>
+										} @if (g.controls.Type.value=='CTItem' || g.controls.Type.value=='Item') {
+										<div class="ct-item">
+											@if (pageConfig.canEdit) {
+											<div class="ct-del-item" (click)="removeOrderLine(idx, false)">
+												<ion-icon color="danger" class="min-btn" name="trash-outline"></ion-icon>
+											</div>
+											}
+											<select formControlName="Type" class="c-input c-dropdown" (change)="changedType(g)">
+												@for (t of componentTypeList; track t) {
+												<option [disabled]="t.Flag" [value]="t.Code">{{t.Name}}</option>
+												}
+											</select>
+											<br />
+											<app-input-control
+												[field]="{id :'IDItem', label:'Component', type:'ng-select-item', dataSource:g.controls._IDItemDataSource, bindValue:'Id', bindLabel:'Name', form:g, appendTo:'#order-detail-page', placeholder:'Search for name or product code', virtualScroll:true }"
+												(change)="changedIDItem(g,$event)"
+											></app-input-control>
+											<!-- <ng-select
+                                  formControlName="_Item"
+                                  appendTo="#order-detail-page"
+                                  [readonly]="!pageConfig.canEdit || submitAttempt || item.Status=='Palletized'"
+                                  class="c-input"
+                                  (change)="changedIDItem(g, $event)"
+                                  [labelForId]="'IDItem'+idx"
+                                  [items]="g.controls._ItemDataSource.value | async"
+                                  [typeahead]="g.controls._ItemSearchInput.value"
+                                  [loading]="g.controls._ItemSearchLoading.value"
+                                  [virtualScroll]="true"
+                                  bindLabel="Name"
+                                  placeholder="{{'Search for name or product code' | translate}}"
+                                  >
+                                  <ng-template ng-label-tmp let-i="item">
+                                    <b *ngIf="i.Code" [title]="i.Id"> {{i.Code}} </b>
+                                    {{i.Name}}
+                                  </ng-template>
+                                  <ng-template ng-option-tmp let-i="item" let-search="searchTerm">
+                                    <div *ngIf="i">
+                                      <div>
+                                        <span [ngOptionHighlight]="search">{{i.Name}}</span>
+                                      </div>
+                                      <small
+                                        >#<b><span class="important" [ngOptionHighlight]="search">{{i.Id}} - {{i.Code}}</span></b></small
+                                        >
+                                      </div>
+                                    </ng-template>
+                                  </ng-select> -->
+										</div>
+										<div slot="start" class="c-quantity">
+											<ion-badge class="ion-text-lowercase" slot="start">
+												<input
+													formControlName="Quantity"
+													(focus)="$event.target.select()"
+													[readonly]="!pageConfig.canEdit || submitAttempt"
+													[disabled]="!pageConfig.canEdit"
+													class="txtQtyInput"
+													type="number"
+													[ngModel]="g.controls.Quantity.value"
+													(ionChange)="this.calcTotalLine()"
+												/>
+												<select
+													formControlName="IDUoM"
+													[attr.disabled]="(!pageConfig.canEdit || submitAttempt)?'':null"
+													class="c-input c-dropdown"
+													(change)="changedIDUoM(g)"
+												>
+													@for (t of g.controls._UoMs.value; track t) {
+													<option [disabled]="t.Flag" [value]="t.Id">{{t.Name}}</option>
+													}
+												</select>
+												<!-- <ion-text>{{g.controls.Quantity.value}} </ion-text> -->
+											</ion-badge>
+											<ion-range
+												formControlName="Quantity"
+												(click)="g.txtQtyShow = !g.txtQtyShow"
+												(ionChange)="this.calcTotalLine()"
+												[ngModel]="g.controls.Quantity.value"
+												[disabled]="!pageConfig.canEdit"
+												debounce="300"
+												min="0"
+												max="1000"
+												color="success"
+												pin="true"
+												step="1"
+												[snaps]="false"
+											>
+											</ion-range>
+											<div class="ct-additional-quantity">
+												<input
+													formControlName="AdditionalQuantity"
+													(change)="this.calcTotalLine()"
+													[ngModel]="g.controls.AdditionalQuantity.value"
+													[readonly]="!pageConfig.canEdit || submitAttempt || item.Status=='Palletized'"
+													(focus)="$event.target.select()"
+													class="c-input txtAddQtyInput"
+													type="number"
+													[min]="0"
+													[max]="999999999999999999"
+													onkeydown="return event.keyCode !== 190;"
+												/>
+												<ion-text>±</ion-text>
+												<ion-range
+													formControlName="AdditionalQuantity"
+													(click)="g.txtAddQtyShow = !g.txtAddQtyShow"
+													(ionChange)="this.calcTotalLine()"
+													[ngModel]="g.controls.AdditionalQuantity.value"
+													[disabled]="!pageConfig.canEdit"
+													debounce="300"
+													min="0"
+													max="100"
+													color="success"
+													pin="true"
+													step="1"
+													[snaps]="false"
+												>
+												</ion-range>
+											</div>
+										</div>
+										@if (pageConfig.canEditPrice) {
+										<div>
+											<ion-text class="btnShowPrice" (click)="togglePrice(idx)" [ngClass]="{'showned' : isShowPrice[idx]}"
+												>{{'View price' | translate}}</ion-text
+											>
+										</div>
+										} @if (isShowPrice[idx]) {
+										<div class="additional-info" [ngClass]="{'hidden-field' : !pageConfig.canEditPrice}">
+											<table class="table">
+												<tr>
+													<td>{{'Unit selling price' | translate}}</td>
+													<td class="align-right">
 														<input
-															formControlName="Quantity"
+															formControlName="UoMPrice"
+															[ngModel]="g.controls.UoMPrice.value"
+															class="c-input"
+															[readonly]="!(pageConfig.canEdit && pageConfig.canEditPrice)"
 															(focus)="$event.target.select()"
-															[readonly]="!pageConfig.canEdit || submitAttempt"
-															[disabled]="!pageConfig.canEdit"
-															class="txtQtyInput"
-															type="number"
-															[ngModel]="g.controls.Quantity.value"
-															(ionChange)="this.calcTotalLine()"
-														/>
-
-														<select
-															formControlName="IDUoM"
-															[attr.disabled]="(!pageConfig.canEdit || submitAttempt)?'':null"
-															class="c-input c-dropdown"
-															(change)="changedIDUoM(g)"
-														>
-															<option [disabled]="t.Flag" *ngFor="let t of g.controls._UoMs.value" [value]="t.Id">{{t.Name}}</option>
-														</select>
-
-														<!-- <ion-text>{{g.controls.Quantity.value}} </ion-text> -->
-													</ion-badge>
-													<ion-range
-														formControlName="Quantity"
-														(click)="g.txtQtyShow = !g.txtQtyShow"
-														(ionChange)="this.calcTotalLine()"
-														[ngModel]="g.controls.Quantity.value"
-														[disabled]="!pageConfig.canEdit"
-														debounce="300"
-														min="0"
-														max="1000"
-														color="success"
-														pin="true"
-														step="1"
-														[snaps]="false"
-													>
-													</ion-range>
-													<div class="ct-additional-quantity">
-														<input
-															formControlName="AdditionalQuantity"
 															(change)="this.calcTotalLine()"
-															[ngModel]="g.controls.AdditionalQuantity.value"
-															[readonly]="!pageConfig.canEdit || submitAttempt || item.Status=='Palletized'"
-															(focus)="$event.target.select()"
-															class="c-input txtAddQtyInput"
-															type="number"
-															[min]="0"
-															[max]="999999999999999999"
-															onkeydown="return event.keyCode !== 190"
+															mask="separator.0"
+															thousandSeparator=","
+															[allowNegativeNumbers]="false"
 														/>
-														<ion-text>±</ion-text>
-														<ion-range
-															formControlName="AdditionalQuantity"
-															(click)="g.txtAddQtyShow = !g.txtAddQtyShow"
-															(ionChange)="this.calcTotalLine()"
-															[ngModel]="g.controls.AdditionalQuantity.value"
-															[disabled]="!pageConfig.canEdit"
-															debounce="300"
-															min="0"
-															max="100"
-															color="success"
-															pin="true"
-															step="1"
-															[snaps]="false"
-														>
-														</ion-range>
-													</div>
-												</div>
-												<div *ngIf="pageConfig.canEditPrice">
-													<ion-text class="btnShowPrice" (click)="togglePrice(idx)" [ngClass]="{'showned' : isShowPrice[idx]}"
-														>{{'View price' | translate}}</ion-text
-													>
-												</div>
-												<div class="additional-info" *ngIf="isShowPrice[idx]" [ngClass]="{'hidden-field' : !pageConfig.canEditPrice}">
-													<table class="table">
-														<tr>
-															<td>{{'Unit selling price' | translate}}</td>
-
-															<td class="align-right">
-																<input
-																	formControlName="UoMPrice"
-																	[ngModel]="g.controls.UoMPrice.value"
-																	class="c-input"
-																	[readonly]="!(pageConfig.canEdit && pageConfig.canEditPrice)"
-																	(focus)="$event.target.select()"
-																	(change)="this.calcTotalLine()"
-																	mask="separator.0"
-																	thousandSeparator=","
-																	[allowNegativeNumbers]="false"
-																/>
-																{{'VND' | translate}}
-															</td>
-														</tr>
-														<tr>
-															<td>{{'Suggested selling price' | translate}}</td>
-
-															<td class="align-right">
-																<b> {{ (g.controls.TotalPrice.value ) | number: '1.0-0'}} {{'VND' | translate}}</b>
-															</td>
-														</tr>
-														<tr>
-															<td>{{'Production unit price' | translate}}</td>
-
-															<td class="align-right">{{ (g.controls.StdCost.value ) | number: '1.0-0'}} {{'VND' | translate}}</td>
-														</tr>
-														<tr>
-															<td>{{'Production cost' | translate}}</td>
-
-															<td class="align-right">
-																<b>{{ (g.controls.TotalStdCost.value ) | number: '1.0-0'}} {{'VND' | translate}}</b>
-															</td>
-														</tr>
-													</table>
-												</div>
-											</ng-container>
-										</ion-card-content>
-									</ng-container>
+														{{'VND' | translate}}
+													</td>
+												</tr>
+												<tr>
+													<td>{{'Suggested selling price' | translate}}</td>
+													<td class="align-right">
+														<b> {{ (g.controls.TotalPrice.value ) | number: '1.0-0'}} {{'VND' | translate}}</b>
+													</td>
+												</tr>
+												<tr>
+													<td>{{'Production unit price' | translate}}</td>
+													<td class="align-right">{{ (g.controls.StdCost.value ) | number: '1.0-0'}} {{'VND' | translate}}</td>
+												</tr>
+												<tr>
+													<td>{{'Production cost' | translate}}</td>
+													<td class="align-right">
+														<b>{{ (g.controls.TotalStdCost.value ) | number: '1.0-0'}} {{'VND' | translate}}</b>
+													</td>
+												</tr>
+											</table>
+										</div>
+										} }
+									</ion-card-content>
 								</ng-container>
-
-								<div class="btn-add-new" *ngIf="pageConfig.canEdit && formGroup.controls.Groups.valid">
-									<div class="btnAddNewContainer" *ngIf="pageConfig.canEdit">
+								} @if (pageConfig.canEdit && formGroup.controls.Groups.valid) {
+								<div class="btn-add-new">
+									@if (pageConfig.canEdit) {
+									<div class="btnAddNewContainer">
 										<ion-icon class="min-btn" title="{{'Add product' | translate}}" name="add-circle-outline"></ion-icon>
-										<b
-											class="btnAdd"
-											*ngIf="pageConfig.canEdit && this.id"
-											(click)="addOrderLine({ Type: 'CTItem', IDBOM: item.Id, Id: 0, AdditionalQuantity: 0, IssueMethod: 'Backflush'  })"
+										@if (pageConfig.canEdit && this.id) {
+										<b class="btnAdd" (click)="addOrderLine({ Type: 'CTItem', IDBOM: item.Id, Id: 0, AdditionalQuantity: 0, IssueMethod: 'Backflush'  })"
 											>{{'Add component' | translate}}</b
 										>
+										}
 									</div>
+									}
 								</div>
-
-								<ion-card-content class="info barcode secondary total-price" *ngIf="pageConfig.canEdit">
+								} @if (pageConfig.canEdit) {
+								<ion-card-content class="info barcode secondary total-price">
 									<div>
 										<ion-badge class="ion-float-right"> {{ item.TotalPrice | number: '1.0-0' }} {{'VND' | translate}}</ion-badge>
 										<ion-badge color="secondary">{{'Suggested selling price' | translate}}</ion-badge>
 									</div>
-
 									<div>
 										<ion-badge class="ion-float-right"> {{ item.TotalStdCost | number: '1.0-0' }} {{'VND' | translate}}</ion-badge>
 										<ion-badge color="secondary">{{'Production cost' | translate}}</ion-badge>
 									</div>
 								</ion-card-content>
-
-								<div class="btn-save" *ngIf="pageConfig.canEdit">
-									<div class="btnSaveContainer" *ngIf="pageConfig.canEdit">
+								} @if (pageConfig.canEdit) {
+								<div class="btn-save">
+									@if (pageConfig.canEdit) {
+									<div class="btnSaveContainer">
 										<!-- <ion-icon class="min-btn" title="{{'save-change' | translate}}" name="save-outline"></ion-icon> -->
-										<b class="btnSave" *ngIf="pageConfig.canEdit" (click)="saveAll()">{{'Save' | translate}}</b>
+										@if (pageConfig.canEdit) {
+										<b class="btnSave" (click)="saveAll()">{{'Save' | translate}}</b>
+										}
 									</div>
+									}
 								</div>
+								}
 							</ion-card>
 						</div>
+						}
 					</ng-container>
 				</form>
 			</div>
 		</div>
+		}
 	</div>
+	}
 	<app-page-message [itemsLength]="item? 1: 0" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 	<input class="hide-all" #importfile type="file" accept=".xlsx" (change)="uploadBOMDetail($event)" />
 </ion-content>

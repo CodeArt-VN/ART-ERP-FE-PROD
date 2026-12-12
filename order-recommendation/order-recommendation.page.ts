@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { PROD_MRPRecommendationService } from '../.services/prod-mrp-recommendation.service';
@@ -8,12 +8,11 @@ import { lib } from 'src/app/services/static/global-functions';
 import { CommonService } from 'src/app/services/core/common.service';
 import { PURCHASE_OrderService } from '../../PURCHASE/.services/purchase-order.service';
 import { OrderRecommendationModalPage } from '../order-recommendation-modal/order-recommendation-modal.page';
-import { s } from '@fullcalendar/core/internal-common';
-
 @Component({
 	selector: 'app-order-recommendation',
 	templateUrl: 'order-recommendation.page.html',
 	styleUrls: ['order-recommendation.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class OrderRecommendationPage extends PageBase {
@@ -37,7 +36,7 @@ export class OrderRecommendationPage extends PageBase {
 	}
 
 	loadData(event?) {
-		this.pageProvider.read({ Keyword: '', Take: 5000, Skip: 0,SortBy: 'DueDate_desc'}).then((result: any) => {
+		this.pageProvider.read({ Keyword: '', Take: 5000, Skip: 0, SortBy: 'DueDate_desc' }).then((result: any) => {
 			if (result.data.length == 0) {
 				this.pageConfig.isEndOfData = true;
 			}
@@ -210,7 +209,8 @@ export class OrderRecommendationPage extends PageBase {
 			s.checked = false;
 		});
 
-		this.pageProvider.changePreferVendors(submitItem)
+		this.pageProvider
+			.changePreferVendors(submitItem)
 			.then(() => {
 				this.env.showMessage('NCC {value} selected', 'success', i.VendorName);
 				// this.selectedCount = this.items.filter((d) => d.checked).length;
@@ -218,7 +218,6 @@ export class OrderRecommendationPage extends PageBase {
 			.finally(() => {
 				this.submitAttempt = false;
 				this.selectedCount = this.items.filter((d) => d.checked).length;
-
 			});
 	}
 
@@ -273,7 +272,7 @@ export class OrderRecommendationPage extends PageBase {
 		}
 	}
 
-	 suggestVendors() {
+	suggestVendors() {
 		if (this.submitAttempt) return;
 		else this.submitAttempt = true;
 		let preferVendorIds = [];
@@ -311,12 +310,13 @@ export class OrderRecommendationPage extends PageBase {
 					});
 				}
 			});
-			this.env
+		this.env
 			.showLoading('Please wait for a few moments', this.pageProvider.changePreferVendors(preferVendorIds))
 			.then((resp) => {
 				this.env.showMessage('Vendors suggested successfully', 'success');
-			}).finally(()=>{
-				this.submitAttempt = false
+			})
+			.finally(() => {
+				this.submitAttempt = false;
 				this.selectedCount = this.items.filter((d) => d.checked).length;
 			});
 	}

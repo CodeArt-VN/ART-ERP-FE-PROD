@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef, Type } from '@angular/core';
-import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, Type, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -13,10 +13,10 @@ import { SYS_ConfigService } from 'src/app/services/custom/system-config.service
 	selector: 'app-scenario-document-purchase-modal',
 	templateUrl: './scenario-document-purchase-modal.page.html',
 	styleUrls: ['./scenario-document-purchase-modal.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ScenarioDocumentPurchaseModalPage extends PageBase {
-
 	documentType;
 	idMRP;
 	status;
@@ -60,10 +60,10 @@ export class ScenarioDocumentPurchaseModalPage extends PageBase {
 		]).then((values) => {
 			this.statusList = values[0];
 			this.paymentStatusList = values[1];
-			if(values[2]){
+			if (values[2]) {
 				this.pageConfig = {
 					...this.pageConfig,
-					...values[2]
+					...values[2],
 				};
 			}
 			if (values[3]) {
@@ -92,9 +92,9 @@ export class ScenarioDocumentPurchaseModalPage extends PageBase {
 			i.StatusText = lib.getAttrib(i.Status, this.statusList, 'Name', '--', 'Code');
 			i.StatusColor = lib.getAttrib(i.Status, this.statusList, 'Color', 'dark', 'Code');
 		});
-		
+
 		super.loadedData(event);
-		
+
 		if (this.selectedPurchaseList?.length) {
 			this.selectedPurchaseList.forEach((s) => {
 				let so = this.items.find((i) => i.Id == s.RefId);
@@ -104,18 +104,16 @@ export class ScenarioDocumentPurchaseModalPage extends PageBase {
 				}
 			});
 		}
-		
-		this.items = this.items.filter(item => {
-			const selectedItem = this.selectedPurchaseList.find(s => s.RefId === item.Id);
+
+		this.items = this.items.filter((item) => {
+			const selectedItem = this.selectedPurchaseList.find((s) => s.RefId === item.Id);
 			return !selectedItem || selectedItem.IsPrevent === this.status;
 		});
 	}
 	isAllChecked = false;
 	toggleSelectAll() {
-
 		this.items.forEach((i) => {
 			i.checked = this.isAllChecked;
-			
 		});
 
 		this.selectedItems = this.isAllChecked ? [...this.items] : [];
@@ -129,5 +127,4 @@ export class ScenarioDocumentPurchaseModalPage extends PageBase {
 		});
 		this.modalController.dismiss(this.selectedItems);
 	}
-
 }

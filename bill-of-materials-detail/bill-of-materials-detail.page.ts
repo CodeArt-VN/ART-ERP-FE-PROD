@@ -1,6 +1,6 @@
 // TODO: add BOM version:Thêm cột version(string), thêm 1 combo box dưới ô số lượng cho chọn version
-import { Component, ChangeDetectorRef, ViewChild } from '@angular/core';
-import { NavController, LoadingController, AlertController, PopoverController, ModalController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, LoadingController, AlertController, PopoverController, ModalController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -19,11 +19,11 @@ import { lib } from 'src/app/services/static/global-functions';
 import { ItemReplacementGroupDetailPage } from '../item-replacement-group-detail/item-replacement-group-detail.page';
 import { PROD_BillOfMaterialsService } from '../.services/prod-bill-of-materials.service';
 
-
 @Component({
 	selector: 'app-bill-of-materials-detail',
 	templateUrl: './bill-of-materials-detail.page.html',
 	styleUrls: ['./bill-of-materials-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class BillOfMaterialsDetailPage extends PageBase {
@@ -202,7 +202,7 @@ export class BillOfMaterialsDetailPage extends PageBase {
 		const lastSort = Math.max(...groups.controls.map((g) => g.get('Sort')?.value ?? 0), 0);
 		let group = this.formBuilder.group({
 			_IDItemDataSource: this.buildSelectDataSource((term) => {
-				return this.bomService.componentSearch( {
+				return this.bomService.componentSearch({
 					Take: 20,
 					Skip: 0,
 					Keyword: term,
@@ -907,7 +907,7 @@ export class BillOfMaterialsDetailPage extends PageBase {
 			.then((resp: any) => {
 				const rows = resp ?? [];
 				const groupMap = new Map<number, any>();
-				rows.forEach(r => {
+				rows.forEach((r) => {
 					if (r?.IDItem !== itemId || !r?.IDGroup) return;
 					const gid = Number(r.IDGroup);
 					if (!groupMap.has(gid)) {
@@ -924,11 +924,7 @@ export class BillOfMaterialsDetailPage extends PageBase {
 
 				if (groups.length === 0) {
 					const selectedItem = group.get('_Item')?.value;
-					const selectedUoM =
-						group.get('IDUoM')?.value ??
-						selectedItem?.PurchasingUoM ??
-						selectedItem?.UoMs?.[0]?.Id ??
-						null;
+					const selectedUoM = group.get('IDUoM')?.value ?? selectedItem?.PurchasingUoM ?? selectedItem?.UoMs?.[0]?.Id ?? null;
 					const newItem = {
 						Id: 0,
 						_Items: selectedItem ? [selectedItem] : [],
@@ -956,28 +952,25 @@ export class BillOfMaterialsDetailPage extends PageBase {
 				this.alertCtrl
 					.create({
 						header: 'Select replacement group',
-						inputs: groups.map(g => ({
+						inputs: groups.map((g) => ({
 							type: 'radio',
 							label: `Group #${g.Id} - ${g.Name}`,
 							value: g.Id,
-							})),
-							buttons: [
+						})),
+						buttons: [
 							{ text: 'Cancel', role: 'cancel' },
 							{
 								text: 'Select',
 								handler: (selectedId) => {
 									const selectedGroup = groupMap.get(selectedId);
 									if (selectedGroup) {
-										this.openReplacementGroupModal(
-											selectedGroup.Id,
-											selectedGroup.Data
-										);
+										this.openReplacementGroupModal(selectedGroup.Id, selectedGroup.Data);
 									}
 								},
 							},
 						],
 					})
-					.then(alert => alert.present());
+					.then((alert) => alert.present());
 			})
 			.catch(() => {
 				this.env.showMessage('Cannot load replacement groups', 'danger');
@@ -989,7 +982,7 @@ export class BillOfMaterialsDetailPage extends PageBase {
 			component: ItemReplacementGroupDetailPage,
 			componentProps: {
 				id: groupId,
-				item: item
+				item: item,
 			},
 			cssClass: 'modal90',
 		});
@@ -997,5 +990,4 @@ export class BillOfMaterialsDetailPage extends PageBase {
 		await modal.present();
 		await modal.onWillDismiss();
 	}
-
 }

@@ -1,6 +1,6 @@
 import { PROD_OrderProvider } from './../../../services/static/services.service';
-import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { BRA_BranchProvider } from 'src/app/services/static/services.service';
@@ -10,6 +10,7 @@ import { Location } from '@angular/common';
 	selector: 'app-production-order',
 	templateUrl: 'production-order.page.html',
 	styleUrls: ['production-order.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ProductionOrderPage extends PageBase {

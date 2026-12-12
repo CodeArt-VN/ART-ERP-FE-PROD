@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef, ViewChild } from '@angular/core';
-import { NavController, LoadingController, AlertController, ModalController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, LoadingController, AlertController, ModalController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -23,6 +23,7 @@ import { ScenarioDocumentPurchaseRequestModalPage } from './scenario-document-pu
 	selector: 'app-scenario-detail',
 	templateUrl: './scenario-detail.page.html',
 	styleUrls: ['./scenario-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ScenarioDetailPage extends PageBase {
@@ -181,7 +182,7 @@ export class ScenarioDetailPage extends PageBase {
 		if (this.item?.Id) {
 			if (this.item?._ItemsResult?.length) {
 				const sourceData = this.item?._ItemsResult ?? [];
-				this.dates = Array.from(new Set(sourceData.map((p) => p.Period))).sort((a: string, b: string) => new Date(a).getTime() - new Date(b).getTime());
+				this.dates = Array.from(new Set(sourceData.map((p) => p.Period))).sort((a: any, b: any) => new Date(a).getTime() - new Date(b).getTime());
 
 				const groupedProducts: any[] = [];
 				sourceData.forEach((row) => {
@@ -513,10 +514,7 @@ export class ScenarioDetailPage extends PageBase {
 				}
 			});
 		this.env
-			.showLoading(
-				'Please wait for a few moments',
-				this.mrpRecommendationService.changePreferVendors(preferVendorIds)
-			)
+			.showLoading('Please wait for a few moments', this.mrpRecommendationService.changePreferVendors(preferVendorIds))
 			.then((resp) => {
 				this.env.showMessage('Vendors suggested successfully', 'success');
 			})
@@ -760,7 +758,7 @@ export class ScenarioDetailPage extends PageBase {
 		let groups = <FormArray>this.formGroup.controls.Lines;
 		let group = this.formBuilder.group({
 			_IDItemDataSource: this.buildSelectDataSource((term) => {
-				return this.mrpScenarioService.mrpItemSearch( {
+				return this.mrpScenarioService.mrpItemSearch({
 					SortBy: ['Id_desc'],
 					Take: 20,
 					Skip: 0,

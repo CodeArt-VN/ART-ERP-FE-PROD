@@ -1,11 +1,18 @@
-import { Component, ChangeDetectorRef, Type } from '@angular/core';
-import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, Type, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, NavParams, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
 
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
-import { HRM_StaffProvider, PM_TaskLinkProvider, PM_TaskProvider, PROD_MRPPreventDocumentProvider, SALE_ForecastProvider, SALE_OrderProvider } from 'src/app/services/static/services.service';
+import {
+	HRM_StaffProvider,
+	PM_TaskLinkProvider,
+	PM_TaskProvider,
+	PROD_MRPPreventDocumentProvider,
+	SALE_ForecastProvider,
+	SALE_OrderProvider,
+} from 'src/app/services/static/services.service';
 import { Subject, concat, of, distinctUntilChanged, tap, switchMap, catchError, filter } from 'rxjs';
 import { lib } from 'src/app/services/static/global-functions';
 import { PM_Space, PM_Task } from 'src/app/models/model-list-interface';
@@ -15,6 +22,7 @@ import { PURCHASE_OrderService } from '../../PURCHASE/.services/purchase-order.s
 	selector: 'app-scenario-document-sale-order-modal',
 	templateUrl: './scenario-document-sale-order-modal.page.html',
 	styleUrls: ['./scenario-document-sale-order-modal.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ScenarioDocumentSaleOrderModalPage extends PageBase {
@@ -46,14 +54,11 @@ export class ScenarioDocumentSaleOrderModalPage extends PageBase {
 	preLoadData(event) {
 		this.query.ExpectedDeliveryDateFrom = new Date().toISOString().split('T')[0];
 		this.query.ExpectedDeliveryDateTo = '2099-12-31';
-		Promise.all([
-			this.env.getStatus('SalesOrder')
-		]).then((values: any) => {
+		Promise.all([this.env.getStatus('SalesOrder')]).then((values: any) => {
 			this.statusList = values[0];
-			
+
 			super.preLoadData(event);
 		});
-
 	}
 
 	loadedData(event) {
@@ -66,9 +71,9 @@ export class ScenarioDocumentSaleOrderModalPage extends PageBase {
 			i.Query = i.OrderDate ? lib.dateFormat(i.OrderDate, 'yyyy-mm-dd') : '';
 			i._Status = this.statusList.find((d) => d.Code == i.Status);
 		});
-		
+
 		super.loadedData(event);
-		
+
 		if (this.selectedOrderList?.length) {
 			this.selectedOrderList.forEach((s) => {
 				let so = this.items.find((i) => i.Id == s.RefId);
@@ -78,18 +83,16 @@ export class ScenarioDocumentSaleOrderModalPage extends PageBase {
 				}
 			});
 		}
-		
-		this.items = this.items.filter(item => {
-			const selectedItem = this.selectedOrderList.find(s => s.RefId === item.Id);
+
+		this.items = this.items.filter((item) => {
+			const selectedItem = this.selectedOrderList.find((s) => s.RefId === item.Id);
 			return !selectedItem || selectedItem.IsPrevent === this.status;
 		});
-	} 
+	}
 	isAllChecked = false;
 	toggleSelectAll() {
-
 		this.items.forEach((i) => {
 			i.checked = this.isAllChecked;
-			
 		});
 
 		this.selectedItems = this.isAllChecked ? [...this.items] : [];
@@ -103,6 +106,4 @@ export class ScenarioDocumentSaleOrderModalPage extends PageBase {
 		});
 		this.modalController.dismiss(this.selectedItems);
 	}
-
-	
 }

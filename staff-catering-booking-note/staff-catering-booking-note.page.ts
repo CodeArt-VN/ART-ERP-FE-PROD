@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { HRM_StaffScheduleProvider } from 'src/app/services/static/services.service';
@@ -14,6 +14,7 @@ import { FormBuilder, FormGroup } from '@angular/forms';
 	selector: 'app-staff-catering-booking-note',
 	templateUrl: 'staff-catering-booking-note.page.html',
 	styleUrls: ['staff-catering-booking-note.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class StaffCateringBookingNotePage extends PageBase {
