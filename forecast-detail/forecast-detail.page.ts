@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef, ViewChild, SimpleChanges } from '@angular/core';
-import { NavController, LoadingController, AlertController, ModalController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ViewChild, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, LoadingController, AlertController, ModalController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -19,7 +19,6 @@ import { CommonService } from 'src/app/services/core/common.service';
 import { lib } from 'src/app/services/static/global-functions';
 import { concat, of, Subject, Subscription } from 'rxjs';
 import { catchError, distinctUntilChanged, pairwise, scan, switchMap, tap } from 'rxjs/operators';
-import { er } from '@fullcalendar/core/internal-common';
 import { ForecastProductPickerPage } from './forecast-product-picker.page';
 import { SALE_ForecastService } from 'src/app/pages/SALE/.services/sale-forecast.service';
 
@@ -27,6 +26,7 @@ import { SALE_ForecastService } from 'src/app/pages/SALE/.services/sale-forecast
 	selector: 'app-forecast-detail',
 	templateUrl: './forecast-detail.page.html',
 	styleUrls: ['./forecast-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ForecastDetailPage extends PageBase {
@@ -411,16 +411,15 @@ export class ForecastDetailPage extends PageBase {
 							id: this.formGroup.get('Id').value,
 							items: itemsToPush,
 						};
-						this.pageProvider.postListDetail(obj)
-							.then((result: any) => {
-								if (result && result.length > 0) {
-									result.forEach((i) => {
-										i.Date = lib.dateFormat(i.Date);
-										this.addCell(i, true);
-									});
-								}
-								this.saveChange2(); // savechange View hoặc Date
-							});
+						this.pageProvider.postListDetail(obj).then((result: any) => {
+							if (result && result.length > 0) {
+								result.forEach((i) => {
+									i.Date = lib.dateFormat(i.Date);
+									this.addCell(i, true);
+								});
+							}
+							this.saveChange2(); // savechange View hoặc Date
+						});
 					})
 					.catch((err) => {
 						this.env.showMessage('DELETE_RESULT_FAIL', 'danger');
@@ -467,12 +466,11 @@ export class ForecastDetailPage extends PageBase {
 				id: this.formGroup.get('Id').value,
 				items: itemsToPassingAPI,
 			};
-			this.pageProvider.putListDetail(obj)
-				.then((result: any) => {
-					if (result) {
-						this.env.showMessage('erp.app.app-component.page-bage.delete-complete', 'success');
-					}
-				});
+			this.pageProvider.putListDetail(obj).then((result: any) => {
+				if (result) {
+					this.env.showMessage('erp.app.app-component.page-bage.delete-complete', 'success');
+				}
+			});
 		} else {
 			this.columnView.forEach((c) => {
 				let i = {
@@ -490,17 +488,16 @@ export class ForecastDetailPage extends PageBase {
 				id: this.formGroup.get('Id').value,
 				items: itemsToPassingAPI,
 			};
-			this.pageProvider.postListDetail(obj)
-				.then((result: any) => {
-					if (result && result.length > 0) {
-						result.forEach((i) => {
-							if (!groupCells.controls.find((d) => d.get('Id').value == i.Id)) {
-								i.Date = lib.dateFormat(i.Date);
-								this.addCell(i, true);
-							}
-						});
-					}
-				});
+			this.pageProvider.postListDetail(obj).then((result: any) => {
+				if (result && result.length > 0) {
+					result.forEach((i) => {
+						if (!groupCells.controls.find((d) => d.get('Id').value == i.Id)) {
+							i.Date = lib.dateFormat(i.Date);
+							this.addCell(i, true);
+						}
+					});
+				}
+			});
 		}
 	}
 
@@ -727,31 +724,27 @@ export class ForecastDetailPage extends PageBase {
 		let subQuery = {
 			Id: this.item.Id,
 		};
-		this.env
-			.showLoading('Please wait for a few moments', this.pageProvider.createBOMRecommendation(this.item.Id, subQuery))
-			.then((result) => {
-				console.log(result);
-				if (result) {
-					this.env.showMessage('Saved', 'success');
-				} else {
-					this.env.showMessage('Cannot save, please try again', 'danger');
-				}
-			});
+		this.env.showLoading('Please wait for a few moments', this.pageProvider.createBOMRecommendation(this.item.Id, subQuery)).then((result) => {
+			console.log(result);
+			if (result) {
+				this.env.showMessage('Saved', 'success');
+			} else {
+				this.env.showMessage('Cannot save, please try again', 'danger');
+			}
+		});
 	}
 	createMRPScenario() {
 		let subQuery = {
 			Id: this.item.Id,
 		};
-		this.env
-			.showLoading('Please wait for a few moments', this.pageProvider.createMRPScenario(this.item.Id, subQuery))
-			.then((result) => {
-				console.log(result);
-				if (result) {
-					this.env.showMessage('Saved', 'success');
-				} else {
-					this.env.showMessage('Cannot save, please try again', 'danger');
-				}
-			});
+		this.env.showLoading('Please wait for a few moments', this.pageProvider.createMRPScenario(this.item.Id, subQuery)).then((result) => {
+			console.log(result);
+			if (result) {
+				this.env.showMessage('Saved', 'success');
+			} else {
+				this.env.showMessage('Cannot save, please try again', 'danger');
+			}
+		});
 	}
 
 	@ViewChild('importfile') importfile: any;
@@ -881,9 +874,7 @@ export class ForecastDetailPage extends PageBase {
 		const uom = item.UoMs.find((d) => d.Id == idUoM);
 		if (!uom?.PriceList?.length) return 0;
 		const idPriceList = this.formGroup.get('IDPriceList')?.value;
-		const salePrice = idPriceList
-			? uom.PriceList.find((d) => d.IDPriceList == idPriceList) || uom.PriceList[0]
-			: uom.PriceList[0];
+		const salePrice = idPriceList ? uom.PriceList.find((d) => d.IDPriceList == idPriceList) || uom.PriceList[0] : uom.PriceList[0];
 		return salePrice?.Price || 0;
 	}
 
@@ -897,13 +888,7 @@ export class ForecastDetailPage extends PageBase {
 
 	loadUnitPrices() {
 		const rows = <FormArray>this.formGroup.controls.Rows;
-		const ids = [
-			...new Set(
-				rows.controls
-					.map((r) => r.get('IDItem')?.value)
-					.filter((id) => !!id)
-			),
-		];
+		const ids = [...new Set(rows.controls.map((r) => r.get('IDItem')?.value).filter((id) => !!id))];
 		if (!ids.length) return;
 
 		const idPriceList = this.formGroup.get('IDPriceList')?.value;
@@ -912,7 +897,8 @@ export class ForecastDetailPage extends PageBase {
 			return;
 		}
 
-		this.pageProvider.itemSearch( {
+		this.pageProvider
+			.itemSearch({
 				Id: '[' + ids.join(',') + ']',
 				Take: ids.length,
 				Skip: 0,
@@ -944,9 +930,7 @@ export class ForecastDetailPage extends PageBase {
 	getColumnRevenueSubtotal(date: any): number {
 		const cells = this.formGroup.get('Cells') as FormArray;
 		if (!cells?.controls?.length) return 0;
-		return cells.controls
-			.filter((c) => c.get('Date')?.value == date)
-			.reduce((sum, c) => sum + this.getCellRevenue(c as FormGroup), 0);
+		return cells.controls.filter((c) => c.get('Date')?.value == date).reduce((sum, c) => sum + this.getCellRevenue(c as FormGroup), 0);
 	}
 
 	getForecastConfigForPicker(): string {
@@ -986,7 +970,8 @@ export class ForecastDetailPage extends PageBase {
 		this.env
 			.showLoading(
 				'Please wait for a few moments',
-				this.pageProvider.itemSearch( {
+				this.pageProvider
+					.itemSearch({
 						Id: '[' + newIds.join(',') + ']',
 						Take: newIds.length,
 						Skip: 0,
@@ -1150,10 +1135,7 @@ export class ForecastDetailPage extends PageBase {
 			.then((data) => {
 				if (data && data[0] > 0) {
 					this.env
-						.showLoading(
-							'Please wait for a few moments',
-							this.pageProvider.generatorForecastItem(this.item.Id, data[0])
-						)
+						.showLoading('Please wait for a few moments', this.pageProvider.generatorForecastItem(this.item.Id, data[0]))
 						.then((result: any) => {
 							if (result) {
 								this.item = result;
@@ -1171,17 +1153,15 @@ export class ForecastDetailPage extends PageBase {
 	}
 	generatorForecastPeriod() {
 		this.env.showPrompt('When automatic forecast deleting the current forecast data,do you want to continue?', null, 'Delete').then((_) => {
-			this.env
-				.showLoading('Please wait for a few moments', this.pageProvider.generatorForecastPeriod(this.item.Id))
-				.then((result: any) => {
-					if (result) {
-						this.item = result;
-						this.loadedData();
-						this.env.showMessage('Saved', 'success');
-					} else {
-						this.env.showMessage('Cannot save, please try again', 'danger');
-					}
-				});
+			this.env.showLoading('Please wait for a few moments', this.pageProvider.generatorForecastPeriod(this.item.Id)).then((result: any) => {
+				if (result) {
+					this.item = result;
+					this.loadedData();
+					this.env.showMessage('Saved', 'success');
+				} else {
+					this.env.showMessage('Cannot save, please try again', 'danger');
+				}
+			});
 		});
 	}
 
@@ -1204,8 +1184,8 @@ export class ForecastDetailPage extends PageBase {
 					.showLoading(
 						'Please wait for a few moments',
 						this.pageProvider.updateQuantity(this.item.Id, {
-								multiply: this.formGroup.controls.Multiply.value,
-							})
+							multiply: this.formGroup.controls.Multiply.value,
+						})
 					)
 					.then((result: any) => {
 						if (result) {

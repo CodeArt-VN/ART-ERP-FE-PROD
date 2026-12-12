@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { BRA_BranchProvider, CRM_ContactProvider, PROD_MRPScenarioProvider, SYS_ConfigProvider, WMS_ItemProvider } from 'src/app/services/static/services.service';
@@ -10,6 +10,7 @@ import { SortConfig } from 'src/app/interfaces/options-interface';
 	selector: 'app-scenario',
 	templateUrl: 'scenario.page.html',
 	styleUrls: ['scenario.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ScenarioPage extends PageBase {

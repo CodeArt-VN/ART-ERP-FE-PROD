@@ -1,5 +1,5 @@
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { NavController, LoadingController, AlertController, ModalController, NavParams } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, LoadingController, AlertController, ModalController, NavParams } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
 import { BRA_BranchProvider, CRM_ContactProvider, HRM_ShiftProvider } from 'src/app/services/static/services.service';
@@ -10,6 +10,7 @@ import { lib } from 'src/app/services/static/global-functions';
 	selector: 'app-order-recommendation-modal',
 	templateUrl: './order-recommendation-modal.page.html',
 	styleUrls: ['./order-recommendation-modal.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class OrderRecommendationModalPage extends PageBase {

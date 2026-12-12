@@ -11,11 +11,7 @@
 				&nbsp;{{'Add' | translate}} {{selectedItems.length}} {{ (selectedItems.length === 1 ? 'product' : 'products') | translate }}&nbsp;
 			</ion-button>
 
-			<ion-button
-				title="{{'Search' | translate}}"
-				fill="clear"
-				(click)="pageConfig.isShowSearch = !pageConfig.isShowSearch"
-			>
+			<ion-button title="{{'Search' | translate}}" fill="clear" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch">
 				<ion-icon slot="icon-only" name="search-outline"></ion-icon>
 			</ion-button>
 
@@ -49,20 +45,10 @@
 		(sort)="onSort($event)"
 		(selectedRowsChange)="showCommandBySelectedRows($event)"
 	>
-		<datatable-empty-message
-			message="No products found"
-			subMessage="Try changing menu, id or keyword"
-			[showImg]="false"
-		></datatable-empty-message>
+		<datatable-empty-message message="No products found" subMessage="Try changing menu, id or keyword" [showImg]="false"></datatable-empty-message>
 		<datatable-column [checkbox]="true" name="" [canFilter]="false">
 			<ng-template datatable-header-template>
-				<input
-					class="c-checkbox"
-					type="checkbox"
-					[checked]="isAllSelected"
-					(change)="toggleSelectAll($event)"
-					[title]="'Select all' | translate"
-				/>
+				<input class="c-checkbox" type="checkbox" [checked]="isAllSelected" (change)="toggleSelectAll($event)" [title]="'Select all' | translate" />
 			</ng-template>
 		</datatable-column>
 		<datatable-column class="col-id" name="#" property="Id"></datatable-column>
@@ -94,26 +80,34 @@
 							(search)="onMenuTreeSearch($event)"
 						>
 							<ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
-								<div class="ng-value" *ngFor="let item of getVisibleMenuLabels(items)">
+								@for (item of getVisibleMenuLabels(items); track item) {
+								<div class="ng-value">
 									<span class="ng-value-label">{{ item.Name || item.Code }}</span>
 									<span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">x</span>
 								</div>
-								<div class="ng-value menu-label-more" *ngIf="hiddenMenuLabelCount > 0">
+								} @if (hiddenMenuLabelCount > 0) {
+								<div class="ng-value menu-label-more">
 									<span class="ng-value-label">+{{ hiddenMenuLabelCount }}</span>
 								</div>
+								}
 							</ng-template>
 							<ng-template ng-option-tmp let-item="item" let-search="searchTerm">
-								<span class="hide-all" *ngIf="item.show === false"></span>
+								@if (item.show === false) {
+								<span class="hide-all"></span>
+								} @if (item.show !== false) {
 								<div
 									class="menu-tree-option"
-									*ngIf="item.show !== false"
 									[class.is-branch]="item.isBranchNode"
 									(mousedown)="$event.stopPropagation()"
 									(click)="onMenuTreeOptionClick(item, $event)"
 								>
-									<span class="menu-tree-indent" *ngFor="let _ of item.levels; let i = index">
-										<span *ngIf="i > 0"></span>
+									@for (_ of item.levels; track _; let i = $index) {
+									<span class="menu-tree-indent">
+										@if (i > 0) {
+										<span></span>
+										}
 									</span>
+									}
 									<button
 										type="button"
 										class="menu-tree-toggle"
@@ -121,9 +115,7 @@
 										[disabled]="!item.hasChildInSearchBox"
 										(click)="toggleMenuTreeExpand(item, $event)"
 									>
-										<ion-icon
-											[name]="item.hasChildInSearchBox ? (item.showdetail ? 'chevron-down-outline' : 'chevron-forward-outline') : null"
-										></ion-icon>
+										<ion-icon [name]="item.hasChildInSearchBox ? (item.showdetail ? 'chevron-down-outline' : 'chevron-forward-outline') : null"></ion-icon>
 									</button>
 									<input
 										type="checkbox"
@@ -134,6 +126,7 @@
 									/>
 									<span [class.branch-name]="item.isBranchNode" [ngOptionHighlight]="search">{{ item.Name || item.Code }}</span>
 								</div>
+								}
 							</ng-template>
 						</ng-select>
 					</div>
@@ -153,7 +146,9 @@
 				</div>
 			</ng-template>
 			<ng-template let-i="row" datatable-cell-template>
-				<span *ngIf="showPastQuantity">{{ i.PastQuantity | number: '1.0-2' }}</span>
+				@if (showPastQuantity) {
+				<span>{{ i.PastQuantity | number: '1.0-2' }}</span>
+				}
 			</ng-template>
 		</datatable-column>
 	</app-data-table>

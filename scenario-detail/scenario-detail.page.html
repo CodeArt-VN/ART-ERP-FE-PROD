@@ -24,22 +24,27 @@
 								bindValue="Code"
 							>
 								<ng-template ng-label-tmp let-i="item">
-									<div *ngIf="i">
+									@if (i) {
+									<div>
 										<div>
 											<ion-icon [color]="i.Color" [name]="i.Icon" slot="start"></ion-icon> &nbsp;
 											<ion-text>{{ i.Name }}</ion-text>
 										</div>
 									</div>
+									}
 								</ng-template>
 								<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-									<div *ngIf="i">
+									@if (i) {
+									<div>
 										<div>
 											<ion-icon [color]="i.Color" [name]="i.Icon" slot="start"></ion-icon> &nbsp;
 											<ion-text [ngOptionHighlight]="search">{{ i.Name }}</ion-text>
-											&nbsp; &nbsp;
-											<ion-icon name="checkmark-outline" slot="end" color="secondary" *ngIf="$any(documentTypeSelected)?.Code == i.Code"></ion-icon>
+											&nbsp; &nbsp; @if ($any(documentTypeSelected)?.Code == i.Code) {
+											<ion-icon name="checkmark-outline" slot="end" color="secondary"></ion-icon>
+											}
 										</div>
 									</div>
+									}
 								</ng-template>
 							</ng-select>
 						</div>
@@ -62,7 +67,8 @@
 </ion-popover>
 <ion-content [fullscreen]="true" appScrollbarTheme class="ion-padding">
 	<div id="scenario-detail-page" style="position: absolute"></div>
-	<div class="main-view" *ngIf="item && pageConfig.showSpinner==false">
+	@if (item && pageConfig.showSpinner==false) {
+	<div class="main-view">
 		<ion-grid fixed>
 			<form [formGroup]="formGroup">
 				<ion-row class="hr-group">
@@ -92,7 +98,6 @@
 				</ion-row>
 			</form>
 		</ion-grid>
-
 		<div class="row-full shadow full-screen">
 			<ion-toolbar color="primary">
 				<ion-segment scrollable="true" (ionChange)="segmentChanged($event)" [value]="segmentView">
@@ -109,28 +114,35 @@
 						<ion-label>{{'Recommend' | translate}}</ion-label>
 					</ion-segment-button>
 				</ion-segment>
-				<ion-buttons slot="end" *ngIf="segmentView=='s4' && _Recommendations?.itemsState?.length">
+				@if (segmentView=='s4' && _Recommendations?.itemsState?.length) {
+				<ion-buttons slot="end">
 					<ion-button (click)="createPurchaseRequest()" title="{{'Create purchase request' | translate}}"> {{'Create purchase request' | translate}} </ion-button>
-					<ion-button *ngIf="pageConfig.canCopyToPO && selectedCount" (click)="createPO()" title="{{'Create PO' | translate}}">
+					@if (pageConfig.canCopyToPO && selectedCount) {
+					<ion-button (click)="createPO()" title="{{'Create PO' | translate}}">
 						<ion-icon slot="icon-only" name="basket-outline"></ion-icon>
 					</ion-button>
-					<ion-button *ngIf="pageConfig.canCopyToPO" (click)="suggestVendors()" title="{{'Vendors recommendation' | translate}}">
+					} @if (pageConfig.canCopyToPO) {
+					<ion-button (click)="suggestVendors()" title="{{'Vendors recommendation' | translate}}">
 						<ion-icon slot="icon-only" name="bulb-outline"></ion-icon>
 					</ion-button>
-					<ion-button class="ion-hide-sm-down" *ngIf="pageConfig.canExport && item.Id" (click)="exportRecommendations()" title="{{'Export item no price' | translate}}">
+					} @if (pageConfig.canExport && item.Id) {
+					<ion-button class="ion-hide-sm-down" (click)="exportRecommendations()" title="{{'Export item no price' | translate}}">
 						<ion-icon slot="icon-only" name="cloud-download-outline"></ion-icon>
 					</ion-button>
-				
+					}
 				</ion-buttons>
-				<ion-buttons *ngIf="segmentView=='s2'">
-						<ion-button class="ion-hide-sm-down"  (click)="reloadItemByDocuments()" title="{{'Fetch item' | translate}}">
+				} @if (segmentView=='s2') {
+				<ion-buttons>
+					<ion-button class="ion-hide-sm-down" (click)="reloadItemByDocuments()" title="{{'Fetch item' | translate}}">
 						<ion-icon slot="icon-only" name="reload-outline"></ion-icon>
 					</ion-button>
 				</ion-buttons>
+				}
 			</ion-toolbar>
 			<div>
 				<!-- Thông tin chung -->
-				<div *ngIf="segmentView == 's1'">
+				@if (segmentView == 's1') {
+				<div>
 					<div class="ion-padding">
 						<ion-grid fixed>
 							<form [formGroup]="formGroup">
@@ -167,152 +179,153 @@
 										</app-form-control>
 									</ion-col>
 									<!-- <ion-col size="12" size-sm="6" size-xl="4" offset-xl="3">
-										<app-form-control
-											[field]="{id: 'IsHolidaysForProduction', label: 'IsHolidaysForProduction', type: 'checkbox', form: formGroup }"
-											(change)="saveChange()"
-										>
-										</app-form-control>
-										<app-form-control
-											[field]="{id: 'IsHolidaysForPurchase', label: 'IsHolidaysForPurchase', type: 'checkbox', form: formGroup }"
-											(change)="saveChange()"
-										>
-										</app-form-control>
-										<app-form-control
-											[field]="{id: 'IsConsiderExistingInventory', label: 'IsConsiderExistingInventory', type: 'checkbox', form: formGroup }"
-											(change)="saveChange()"
-										>
-										</app-form-control>
-										<app-form-control
-											[field]="{id: 'IsConsiderPurchaseOrders', label: 'IsConsiderPurchaseOrders', type: 'checkbox', form: formGroup }"
-											(change)="saveChange()"
-										>
-										</app-form-control>
-										<app-form-control
-											[field]="{id: 'IsConsiderSalesOrders', label: 'IsConsiderSalesOrders', type: 'checkbox', form: formGroup }"
-											(change)="saveChange()"
-										>
-										</app-form-control>
-										<app-form-control
-											[field]="{id: 'IsConsiderWorkOrders', label: 'IsConsiderWorkOrders', type: 'checkbox', form: formGroup }"
-											(change)="saveChange()"
-										>
-										</app-form-control>
-										<app-form-control
-											[field]="{id: 'IsMinimumInventoryLevel', label: 'IsMinimumInventoryLevel', type: 'checkbox', form: formGroup }"
-											(change)="saveChange()"
-										>
-										</app-form-control>
-										<app-form-control
-											[field]="{id: 'IsItemsWithoutRequirement', label: 'IsItemsWithoutRequirement', type: 'checkbox', form: formGroup }"
-											(change)="saveChange()"
-										>
-										</app-form-control>
-										<app-form-control
-											[field]="{id: 'IsScenarioASimulation', label: 'IsScenarioASimulation', type: 'checkbox', form: formGroup }"
-											(change)="saveChange()"
-										>
-										</app-form-control>
-										<app-form-control [field]="{id: 'IsReserveInvoice', label: 'IsReserveInvoice', type: 'checkbox', form: formGroup }" (change)="saveChange()">
-										</app-form-control>
-										<app-form-control
-											[field]="{id: 'IsInventoryTransferRequest', label: 'IsInventoryTransferRequest', type: 'checkbox', form: formGroup }"
-											(change)="saveChange()"
-										>
-										</app-form-control>
-										<app-form-control
-											[field]="{id: 'IsRecommendPurchaseOrder', label: 'IsRecommendPurchaseOrder', type: 'checkbox', form: formGroup }"
-											(change)="saveChange()"
-										>
-										</app-form-control>
-										<app-form-control
-											[field]="{id: 'IsRecommendProductionOrder', label: 'IsRecommendProductionOrder', type: 'checkbox', form: formGroup }"
-											(change)="saveChange()"
-										>
-										</app-form-control>
-										<app-form-control [field]="{id: 'IsRecommendITRQ', label: 'IsRecommendITRQ', type: 'checkbox', form: formGroup }" (change)="saveChange()">
-										</app-form-control>
-										<app-form-control
-											[field]="{id: 'IsRecommendToDefaultWarehouse', label: 'IsRecommendToDefaultWarehouse', type: 'checkbox', form: formGroup }"
-											(change)="saveChange()"
-										>
-										</app-form-control>
-									</ion-col>
-									<ion-col size="12" size-sm="6" size-xl="4">
-										<app-form-control [field]="{id: 'IsOnlyNettable', label: 'IsOnlyNettable', type: 'checkbox', form: formGroup }" (change)="saveChange()">
-										</app-form-control>
-										<app-form-control
-											[field]="{id: 'IsExpandedSalesOrder', label: 'IsExpandedSalesOrder', type: 'checkbox', form: formGroup }"
-											(change)="saveChange()"
-										>
-										</app-form-control>
-										<app-form-control
-											[field]="{id: 'IsRecommendProductionOrder', label: 'IsRecommendProductionOrder', type: 'checkbox', form: formGroup }"
-											(change)="saveChange()"
-										>
-										</app-form-control>
-										<app-form-control
-											[field]="{id: 'IsRecurringOrderTransactions', label: 'IsRecurringOrderTransactions', type: 'checkbox', form: formGroup }"
-											(change)="saveChange()"
-										>
-										</app-form-control>
-										<app-form-control
-											[field]="{id: 'IsExpandedReserveInvoice', label: 'IsExpandedReserveInvoice', type: 'checkbox', form: formGroup }"
-											(change)="saveChange()"
-										>
-										</app-form-control>
-										<app-form-control
-											[field]="{id: 'IsExpandedProductionOrder', label: 'IsExpandedProductionOrder', type: 'checkbox', form: formGroup }"
-											(change)="saveChange()"
-										>
-										</app-form-control>
-										<app-form-control
-											[field]="{id: 'IsIgnoreCumulativeLeadTime', label: 'IsIgnoreCumulativeLeadTime', type: 'checkbox', form: formGroup }"
-											(change)="saveChange()"
-										>
-										</app-form-control>
-										<app-form-control
-											[field]="{id: 'IsConsiderPurchaseRequest', label: 'IsConsiderPurchaseRequest', type: 'checkbox', form: formGroup }"
-											(change)="saveChange()"
-										>
-										</app-form-control>
-										<app-form-control
-											[field]="{id: 'IsConsiderPurchaseQuotations', label: 'IsConsiderPurchaseQuotations', type: 'checkbox', form: formGroup }"
-											(change)="saveChange()"
-										>
-										</app-form-control>
-										<app-form-control
-											[field]="{id: 'IsConsiderSalesQuotations', label: 'IsConsiderSalesQuotations', type: 'checkbox', form: formGroup }"
-											(change)="saveChange()"
-										>
-										</app-form-control>
-										<app-form-control
-											[field]="{id: 'IsExpandedPurchaseRequest', label: 'IsExpandedPurchaseRequest', type: 'checkbox', form: formGroup }"
-											(change)="saveChange()"
-										>
-										</app-form-control>
-										<app-form-control
-											[field]="{id: 'IsExpandedPurchaseQuotations', label: 'IsExpandedPurchaseQuotations', type: 'checkbox', form: formGroup }"
-											(change)="saveChange()"
-										>
-										</app-form-control>
-										<app-form-control
-											[field]="{id: 'IsExpandedSalesQuotations', label: 'IsExpandedSalesQuotations', type: 'checkbox', form: formGroup }"
-											(change)="saveChange()"
-										>
-										</app-form-control>
-										<app-form-control
-											[field]="{id: 'IsExpandedTransferRequest', label: 'IsExpandedTransferRequest', type: 'checkbox', form: formGroup }"
-											(change)="saveChange()"
-										>
-										</app-form-control>
-										<app-form-control
-											[field]="{id: 'IsDisplaySelectedItemOnly', label: 'IsDisplaySelectedItemOnly', type: 'checkbox', form: formGroup }"
-											(change)="saveChange()"
-										>
-										</app-form-control>
-									</ion-col> -->
+                      <app-form-control
+                        [field]="{id: 'IsHolidaysForProduction', label: 'IsHolidaysForProduction', type: 'checkbox', form: formGroup }"
+                        (change)="saveChange()"
+                        >
+                      </app-form-control>
+                      <app-form-control
+                        [field]="{id: 'IsHolidaysForPurchase', label: 'IsHolidaysForPurchase', type: 'checkbox', form: formGroup }"
+                        (change)="saveChange()"
+                        >
+                      </app-form-control>
+                      <app-form-control
+                        [field]="{id: 'IsConsiderExistingInventory', label: 'IsConsiderExistingInventory', type: 'checkbox', form: formGroup }"
+                        (change)="saveChange()"
+                        >
+                      </app-form-control>
+                      <app-form-control
+                        [field]="{id: 'IsConsiderPurchaseOrders', label: 'IsConsiderPurchaseOrders', type: 'checkbox', form: formGroup }"
+                        (change)="saveChange()"
+                        >
+                      </app-form-control>
+                      <app-form-control
+                        [field]="{id: 'IsConsiderSalesOrders', label: 'IsConsiderSalesOrders', type: 'checkbox', form: formGroup }"
+                        (change)="saveChange()"
+                        >
+                      </app-form-control>
+                      <app-form-control
+                        [field]="{id: 'IsConsiderWorkOrders', label: 'IsConsiderWorkOrders', type: 'checkbox', form: formGroup }"
+                        (change)="saveChange()"
+                        >
+                      </app-form-control>
+                      <app-form-control
+                        [field]="{id: 'IsMinimumInventoryLevel', label: 'IsMinimumInventoryLevel', type: 'checkbox', form: formGroup }"
+                        (change)="saveChange()"
+                        >
+                      </app-form-control>
+                      <app-form-control
+                        [field]="{id: 'IsItemsWithoutRequirement', label: 'IsItemsWithoutRequirement', type: 'checkbox', form: formGroup }"
+                        (change)="saveChange()"
+                        >
+                      </app-form-control>
+                      <app-form-control
+                        [field]="{id: 'IsScenarioASimulation', label: 'IsScenarioASimulation', type: 'checkbox', form: formGroup }"
+                        (change)="saveChange()"
+                        >
+                      </app-form-control>
+                      <app-form-control [field]="{id: 'IsReserveInvoice', label: 'IsReserveInvoice', type: 'checkbox', form: formGroup }" (change)="saveChange()">
+                      </app-form-control>
+                      <app-form-control
+                        [field]="{id: 'IsInventoryTransferRequest', label: 'IsInventoryTransferRequest', type: 'checkbox', form: formGroup }"
+                        (change)="saveChange()"
+                        >
+                      </app-form-control>
+                      <app-form-control
+                        [field]="{id: 'IsRecommendPurchaseOrder', label: 'IsRecommendPurchaseOrder', type: 'checkbox', form: formGroup }"
+                        (change)="saveChange()"
+                        >
+                      </app-form-control>
+                      <app-form-control
+                        [field]="{id: 'IsRecommendProductionOrder', label: 'IsRecommendProductionOrder', type: 'checkbox', form: formGroup }"
+                        (change)="saveChange()"
+                        >
+                      </app-form-control>
+                      <app-form-control [field]="{id: 'IsRecommendITRQ', label: 'IsRecommendITRQ', type: 'checkbox', form: formGroup }" (change)="saveChange()">
+                      </app-form-control>
+                      <app-form-control
+                        [field]="{id: 'IsRecommendToDefaultWarehouse', label: 'IsRecommendToDefaultWarehouse', type: 'checkbox', form: formGroup }"
+                        (change)="saveChange()"
+                        >
+                      </app-form-control>
+                    </ion-col>
+                    <ion-col size="12" size-sm="6" size-xl="4">
+                      <app-form-control [field]="{id: 'IsOnlyNettable', label: 'IsOnlyNettable', type: 'checkbox', form: formGroup }" (change)="saveChange()">
+                      </app-form-control>
+                      <app-form-control
+                        [field]="{id: 'IsExpandedSalesOrder', label: 'IsExpandedSalesOrder', type: 'checkbox', form: formGroup }"
+                        (change)="saveChange()"
+                        >
+                      </app-form-control>
+                      <app-form-control
+                        [field]="{id: 'IsRecommendProductionOrder', label: 'IsRecommendProductionOrder', type: 'checkbox', form: formGroup }"
+                        (change)="saveChange()"
+                        >
+                      </app-form-control>
+                      <app-form-control
+                        [field]="{id: 'IsRecurringOrderTransactions', label: 'IsRecurringOrderTransactions', type: 'checkbox', form: formGroup }"
+                        (change)="saveChange()"
+                        >
+                      </app-form-control>
+                      <app-form-control
+                        [field]="{id: 'IsExpandedReserveInvoice', label: 'IsExpandedReserveInvoice', type: 'checkbox', form: formGroup }"
+                        (change)="saveChange()"
+                        >
+                      </app-form-control>
+                      <app-form-control
+                        [field]="{id: 'IsExpandedProductionOrder', label: 'IsExpandedProductionOrder', type: 'checkbox', form: formGroup }"
+                        (change)="saveChange()"
+                        >
+                      </app-form-control>
+                      <app-form-control
+                        [field]="{id: 'IsIgnoreCumulativeLeadTime', label: 'IsIgnoreCumulativeLeadTime', type: 'checkbox', form: formGroup }"
+                        (change)="saveChange()"
+                        >
+                      </app-form-control>
+                      <app-form-control
+                        [field]="{id: 'IsConsiderPurchaseRequest', label: 'IsConsiderPurchaseRequest', type: 'checkbox', form: formGroup }"
+                        (change)="saveChange()"
+                        >
+                      </app-form-control>
+                      <app-form-control
+                        [field]="{id: 'IsConsiderPurchaseQuotations', label: 'IsConsiderPurchaseQuotations', type: 'checkbox', form: formGroup }"
+                        (change)="saveChange()"
+                        >
+                      </app-form-control>
+                      <app-form-control
+                        [field]="{id: 'IsConsiderSalesQuotations', label: 'IsConsiderSalesQuotations', type: 'checkbox', form: formGroup }"
+                        (change)="saveChange()"
+                        >
+                      </app-form-control>
+                      <app-form-control
+                        [field]="{id: 'IsExpandedPurchaseRequest', label: 'IsExpandedPurchaseRequest', type: 'checkbox', form: formGroup }"
+                        (change)="saveChange()"
+                        >
+                      </app-form-control>
+                      <app-form-control
+                        [field]="{id: 'IsExpandedPurchaseQuotations', label: 'IsExpandedPurchaseQuotations', type: 'checkbox', form: formGroup }"
+                        (change)="saveChange()"
+                        >
+                      </app-form-control>
+                      <app-form-control
+                        [field]="{id: 'IsExpandedSalesQuotations', label: 'IsExpandedSalesQuotations', type: 'checkbox', form: formGroup }"
+                        (change)="saveChange()"
+                        >
+                      </app-form-control>
+                      <app-form-control
+                        [field]="{id: 'IsExpandedTransferRequest', label: 'IsExpandedTransferRequest', type: 'checkbox', form: formGroup }"
+                        (change)="saveChange()"
+                        >
+                      </app-form-control>
+                      <app-form-control
+                        [field]="{id: 'IsDisplaySelectedItemOnly', label: 'IsDisplaySelectedItemOnly', type: 'checkbox', form: formGroup }"
+                        (change)="saveChange()"
+                        >
+                      </app-form-control>
+                    </ion-col> -->
 								</ion-row>
-								<ion-row class="hr-group" *ngIf="item?.Id">
+								@if (item?.Id) {
+								<ion-row class="hr-group">
 									<ion-col size-xs="12" size-sm="12" size-md="12" size-lg="12" size-xl="3">
 										<ion-list-header class="ion-no-padding">
 											<ion-label color="primary">{{'Document management' | translate}}</ion-label>
@@ -320,27 +333,34 @@
 									</ion-col>
 									<ion-col size-xs="12" size-sm="12" size-md="12" size-lg="12" size-xl="8" class="ion-no-padding">
 										<div class="table-contain">
+											@if (!pageConfig.showSpinner) {
 											<app-data-table
-												*ngIf="!pageConfig.showSpinner"
 												class="box-shadow responsive"
-												[rows]="item?._PreventDocument"
+												[rows]="$safeNavigationMigration(item?._PreventDocument)"
 												[(query)]="query"
 												[showSpinner]="pageConfig.showSpinner"
 											>
 												<datatable-empty-message subMessage="Please click add new to start..." [showImg]="false" minHeight="125px">
 													<ng-template datatable-empty-message-template>
-														<ion-button (click)="presentAddDocumentPopover($event)" size="small" fill="outline" *ngIf="pageConfig.canEdit">
+														@if (pageConfig.canEdit) {
+														<ion-button (click)="presentAddDocumentPopover($event)" size="small" fill="outline">
 															<ion-icon slot="start" name="add-outline"></ion-icon>
 															{{ 'Add document' | translate }}
 														</ion-button>
+														}
 													</ng-template>
-												</datatable-empty-message>	
+												</datatable-empty-message>
 												<datatable-column class="col-id" name="RefId" property="RefId">
 													<ng-template let-i="row" datatable-cell-template>
-														<a *ngIf="i.Type == 'SaleOrder'" [routerLink]="['/sale-order/'+i.RefId]"> {{i.RefId}} </a>
-														<a *ngIf="i.Type == 'PurchaseRequest'" [routerLink]="['/purchase-request/'+i.RefId]"> {{i.RefId}} </a>
-														<a *ngIf="i.Type == 'PurchaseOrder'" [routerLink]="['/purchase-order/'+i.RefId]"> {{i.RefId}} </a>
-														<a *ngIf="i.Type == 'Forecast'" [routerLink]="['/forecast/'+i.RefId]"> {{i.RefId}} </a>
+														@if (i.Type == 'SaleOrder') {
+														<a [routerLink]="['/sale-order/'+i.RefId]"> {{i.RefId}} </a>
+														} @if (i.Type == 'PurchaseRequest') {
+														<a [routerLink]="['/purchase-request/'+i.RefId]"> {{i.RefId}} </a>
+														} @if (i.Type == 'PurchaseOrder') {
+														<a [routerLink]="['/purchase-order/'+i.RefId]"> {{i.RefId}} </a>
+														} @if (i.Type == 'Forecast') {
+														<a [routerLink]="['/forecast/'+i.RefId]"> {{i.RefId}} </a>
+														}
 													</ng-template>
 												</datatable-column>
 												<datatable-column class="col-name" name="Type" property="Type"></datatable-column>
@@ -349,25 +369,31 @@
 														<ion-icon class="min-btn" [name]="i.IsPrevent?'ban-outline': ''" [color]="i.IsPrevent?'red':''"></ion-icon>
 													</ng-template>
 												</datatable-column>
-												<datatable-column class="col-icon" name="" property="Id" *ngIf="pageConfig.canEdit">
+												@if (pageConfig.canEdit) {
+												<datatable-column class="col-icon" name="" property="Id">
 													<ng-template let-i="row" datatable-cell-template>
 														<ion-button (click)="deleteRowPreventDocument(i)" size="small" title="{{ 'Remove' | translate }}" fill="clear">
 															<ion-icon slot="icon-only" color="danger" name="trash"></ion-icon>
 														</ion-button>
 													</ng-template>
 												</datatable-column>
+												}
 											</app-data-table>
-											<div class="ion-padding" *ngIf="pageConfig.canEdit && item?._PreventDocument?.length > 0">
+											} @if (pageConfig.canEdit && item?._PreventDocument?.length > 0) {
+											<div class="ion-padding">
 												<ion-button fill="clear" size="small" (click)="presentAddDocumentPopover($event)">
 													<ion-icon slot="start" name="add-circle-outline"></ion-icon>
 													{{ 'Add document' | translate }}
 												</ion-button>
 											</div>
+											}
 										</div>
 									</ion-col>
 								</ion-row>
+								}
 								<!-- Other information -->
-								<ion-row class="hr-group" *ngIf="item.Id">
+								@if (item.Id) {
+								<ion-row class="hr-group">
 									<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
 										<ion-list-header class="ion-no-padding">
 											<ion-label color="primary">{{'Other information' | translate}}</ion-label>
@@ -386,12 +412,15 @@
 										<app-form-control [field]="{id:'Remark', type : 'textarea', label: 'Remark', form : formGroup }" (change)="saveChange()"></app-form-control>
 									</ion-col>
 								</ion-row>
+								}
 							</form>
 						</ion-grid>
 					</div>
 				</div>
+				}
 				<!-- Items -->
-				<div *ngIf="segmentView == 's2'" style="overflow-x: auto">
+				@if (segmentView == 's2') {
+				<div style="overflow-x: auto">
 					<div id="scenario-detail" style="position: absolute"></div>
 					<form [formGroup]="formGroup">
 						<ng-container formArrayName="Lines">
@@ -399,14 +428,17 @@
 								<datatable-empty-message subMessage="Please click add new to start...">
 									<ng-template datatable-empty-message-template>
 										<div>
-											<ion-button *ngIf="formGroup.controls.Id.value != null" size="small" (click)="addItemLine({}, true)">
+											@if (formGroup.controls.Id.value != null) {
+											<ion-button size="small" (click)="addItemLine({}, true)">
 												<ion-icon slot="start" name="add-circle-outline"></ion-icon>
 												{{ 'Add product' | translate }}
 											</ion-button>
+											}
 										</div>
 									</ng-template>
 								</datatable-empty-message>
-								<datatable-column [checkbox]="true" property="value" *ngIf="pageConfig.canEdit">
+								@if (pageConfig.canEdit) {
+								<datatable-column [checkbox]="true" property="value">
 									<ng-template datatable-header-template>
 										<input class="c-checkbox" type="checkbox" (change)="toggleSelectAll()" [checked]="isAllChecked" />
 									</ng-template>
@@ -417,6 +449,7 @@
 										></app-input-control>
 									</ng-template>
 								</datatable-column>
+								}
 								<datatable-column class="col-id" name="No." property="#"></datatable-column>
 								<datatable-column class="col-name" name="Items" property="value">
 									<ng-template let-g="row" datatable-cell-template>
@@ -432,33 +465,40 @@
 										></app-input-control>
 									</ng-template>
 								</datatable-column>
-								<datatable-column class="col-del" name="" property="value" *ngIf="pageConfig.canEdit">
+								@if (pageConfig.canEdit) {
+								<datatable-column class="col-del" name="" property="value">
 									<ng-template datatable-header-template>
+										@if (formGroup.get('Lines')['controls'].length > 0) {
 										<ion-icon
-											*ngIf="formGroup.get('Lines')['controls'].length > 0"
 											color="danger"
 											class="min-btn clickable"
-											title="{{ 'SELECTED_ITEMS' | translate: { COUNT: selectedLines.controls?.length } }}"
+											title="{{ 'SELECTED_ITEMS' | translate: { COUNT: $safeNavigationMigration(selectedLines.controls?.length) } }}"
 											name="trash-outline"
 											(click)="removeSelectedItems()"
 										></ion-icon>
+										}
 									</ng-template>
 									<ng-template let-g="row" let-idx="idx" datatable-cell-template>
 										<ion-icon color="danger" class="min-btn clickable" name="trash-outline" (click)="removeLine(idx)"></ion-icon>
 									</ng-template>
 								</datatable-column>
+								}
 							</app-data-table>
 						</ng-container>
 					</form>
-					<div class="ion-padding" *ngIf="pageConfig.canEdit && formGroup.controls.Lines.value.length ">
+					@if (pageConfig.canEdit && formGroup.controls.Lines.value.length ) {
+					<div class="ion-padding">
 						<ion-button fill="clear" size="small" (click)="addItemLine({}, true)">
 							<ion-icon slot="start" name="add-circle-outline"></ion-icon>
 							{{ 'Add product' | translate }}
 						</ion-button>
 					</div>
+					}
 				</div>
+				}
 				<!-- Result -->
-				<div *ngIf="segmentView == 's3'" style="overflow-x: auto">
+				@if (segmentView == 's3') {
+				<div style="overflow-x: auto">
 					<app-data-table class="box-shadow responsive" [rows]="itemsResultPivotRows.itemsState" [(selectedRows)]="selectedItems" [showSpinner]="pageConfig.showSpinner">
 						<datatable-column class="col-name" property="Name">
 							<ng-template datatable-header-template>
@@ -470,43 +510,53 @@
 								<span (click)="toggleRowAllItemResult()">{{'Name' | translate}}</span>
 							</ng-template>
 							<ng-template let-i="row" datatable-cell-template>
-								<ng-container *ngFor="let w of i.levels; let k = index;"><span class="spacing" *ngIf="k>0"></span></ng-container>
+								@for (w of i.levels; track w; let k = $index) { @if (k>0) {
+								<span class="spacing"></span>
+								} } @if (i.HasChild && i.isParent) {
 								<ion-icon
 									(click)="toggleRow(itemsResultPivotRows.itemsState, i, true);"
 									class="min-btn clickable"
 									[name]="!i.showdetail? 'chevron-forward-outline':'chevron-down-outline'"
-									*ngIf="i.HasChild && i.isParent"
 								></ion-icon>
-								<ion-icon class="min-btn clickable" [name]="''" *ngIf="!i.HasChild"></ion-icon>
+								} @if (!i.HasChild) {
+								<ion-icon class="min-btn clickable" [name]="''"></ion-icon>
+								}
 								<!-- <ion-text (click)="toggleRow(itemsResultPivotRows.itemsState, i, true);"
-									class="clickable" [ngClass]="i.isParent ? ('bold ') : ('')"
-									[color]="i.Color">{{i.isParent ? '' : i.type |
-									translate}}</ion-text> -->
-								<ng-container *ngIf="i.isParent">
-									<span *ngIf="i.Code" class="item-name">
-										<a [href]="'#/'+'item/'+i.Id" (click)="nav('item/'+i.Id,'forward')" title="{{'Vendor' | translate}}">
-											{{i.Id}} <ion-icon name="open-outline"></ion-icon> </a
-										>&nbsp;
-									</span>
-									<ion-text class="clickable" (click)="showPeggingModal(i)"> {{ i.Name | translate }} <small label *ngIf="i.Code"> {{i.Code}}</small> </ion-text>
-								</ng-container>
+                  class="clickable" [ngClass]="i.isParent ? ('bold ') : ('')"
+                  [color]="i.Color">{{i.isParent ? '' : i.type |
+                translate}}</ion-text> -->
+								@if (i.isParent) { @if (i.Code) {
+								<span class="item-name">
+									<a [href]="'#/'+'item/'+i.Id" (click)="nav('item/'+i.Id,'forward')" title="{{'Vendor' | translate}}">
+										{{i.Id}} <ion-icon name="open-outline"></ion-icon> </a
+									>&nbsp;
+								</span>
+								}
+								<ion-text class="clickable" (click)="showPeggingModal(i)">
+									{{ i.Name | translate }} @if (i.Code) {
+									<small label> {{i.Code}}</small>
+									}
+								</ion-text>
+								}
 								<ion-text class="clickable" [ngClass]="i.isParent ? ('bold ') : ('')" [color]="i.Color">{{i.type | translate}}</ion-text>
 							</ng-template>
 						</datatable-column>
-						<ng-container *ngFor="let date of dates; let idx = index">
-							<datatable-column class="col-custom" [name]="dateHeaders[idx]" [property]="date">
-								<ng-template let-i="row" datatable-cell-template>
-									<span [ngClass]="{ 'negative': (i[date] || 0) < 0 }"> {{ i[date] }} </span>
-								</ng-template>
-							</datatable-column>
-						</ng-container>
+						@for (date of dates; track date; let idx = $index) {
+						<datatable-column class="col-custom" [name]="dateHeaders[idx]" [property]="date">
+							<ng-template let-i="row" datatable-cell-template>
+								<span [ngClass]="{ 'negative': (i[date] || 0) < 0 }"> {{ i[date] }} </span>
+							</ng-template>
+						</datatable-column>
+						}
 					</app-data-table>
 				</div>
+				}
 				<!-- Recommend -->
-				<div *ngIf="segmentView == 's4'" style="overflow-x: auto">
+				@if (segmentView == 's4') {
+				<div style="overflow-x: auto">
+					@if (_Recommendations?.itemsState) {
 					<app-data-table
 						style="width: fit-content; min-width: calc(100% - 32px) !important"
-						*ngIf="_Recommendations?.itemsState"
 						class="box-shadow responsive padding-number-right"
 						[rows]="_Recommendations.itemsState"
 						[trackBy]="'Id'"
@@ -522,10 +572,9 @@
 					>
 						<datatable-column class="col-icon large" name="" property="Id">
 							<ng-template let-i="row" datatable-cell-template>
-								<ion-icon (click)="toggleRow(_Recommendations?.items, i, true);" class="clickable"></ion-icon>
+								<ion-icon (click)="toggleRow($safeNavigationMigration(_Recommendations?.items), i, true);" class="clickable"></ion-icon>
 							</ng-template>
 						</datatable-column>
-
 						<datatable-column class="col-mrpname" name="Item" property="ItemName">
 							<ng-template datatable-header-template>
 								<ion-icon
@@ -536,30 +585,37 @@
 								<span (click)="toggleRowAllItemRecommend()">{{'ItemName' | translate}}</span>
 							</ng-template>
 							<ng-template let-i="row" datatable-cell-template>
-								<ng-container *ngFor="let w of i.levels; let k = index;"><span class="spacing" *ngIf="k>0"></span></ng-container>
+								@for (w of i.levels; track w; let k = $index) { @if (k>0) {
+								<span class="spacing"></span>
+								} } @if (i.HasChild) {
 								<ion-icon
-									(click)="toggleRow(_Recommendations?.items, i, true);"
+									(click)="toggleRow($safeNavigationMigration(_Recommendations?.items), i, true);"
 									class="min-btn clickable"
 									[name]="!i.showdetail? 'chevron-forward-outline':'chevron-down-outline'"
-									*ngIf="i.HasChild"
 								></ion-icon>
-								<ion-icon class="min-btn clickable" [name]="''" *ngIf="!i.HasChild"></ion-icon>
-								<span *ngIf="i.IDVendor" class="vendor-name">
+								} @if (!i.HasChild) {
+								<ion-icon class="min-btn clickable" [name]="''"></ion-icon>
+								} @if (i.IDVendor) {
+								<span class="vendor-name">
 									<a [href]="'#/'+'business-partner/'+i.IDVendor" (click)="nav('business-partner/'+i.IDVendor,'forward')" title="{{'Vendor' | translate}}">
 										{{i.IDVendor}} <ion-icon name="open-outline"></ion-icon> </a
 									>&nbsp;
 								</span>
-								<span *ngIf="!i.IDVendor" class="vendor-name">
+								} @if (!i.IDVendor) {
+								<span class="vendor-name">
 									<a [href]="'#/'+'item/'+i.IDItem" (click)="nav('item/'+i.IDItem,'forward')" title="{{'Item' | translate}}">
 										{{i.IDItem}} <ion-icon name="open-outline"></ion-icon> </a
 									>&nbsp;
 								</span>
+								}
 								<ion-text
-									(click)="toggleRow(_Recommendations?.items, i, true);"
+									(click)="toggleRow($safeNavigationMigration(_Recommendations?.items), i, true);"
 									class="clickable"
 									[ngClass]="rowLineClampClass"
 									[attr.title]="i.ItemName + (i.Code ? ' ' + i.Code : '')"
-									>{{i.ItemName}}<small label *ngIf="i.Code"> {{i.Code}}</small></ion-text
+									>{{i.ItemName}}@if (i.Code) {
+									<small label> {{i.Code}}</small>
+									}</ion-text
 								>
 							</ng-template>
 						</datatable-column>
@@ -569,7 +625,9 @@
 						<datatable-column class="col-date" format="dd/MM/yy" name="DueDate" property="DueDate"></datatable-column>
 						<datatable-column class="col-check" name="Prefer vendor" property="Id">
 							<ng-template let-i="row" datatable-cell-template>
-								<input [disabled]="submitAttempt" *ngIf="i?.IDVendor" class="c-checkbox" type="checkbox" [(ngModel)]="i.Checked" (change)="changeVendor(i)" />
+								@if (i?.IDVendor) {
+								<input [disabled]="submitAttempt" class="c-checkbox" type="checkbox" [(ngModel)]="i.Checked" (change)="changeVendor(i)" />
+								}
 							</ng-template>
 						</datatable-column>
 						<datatable-column class="col-number" name="Price" property="Price">
@@ -581,9 +639,12 @@
 						<datatable-column class="col-number" name="Lead time" property="Leadtime"> </datatable-column>
 						<datatable-column class="col-number" name="Tolerance days" property="ToleranceDay"> </datatable-column>
 					</app-data-table>
+					}
 				</div>
+				}
 			</div>
 		</div>
 	</div>
+	}
 	<app-page-message [itemsLength]="item? 1: 0" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 </ion-content>

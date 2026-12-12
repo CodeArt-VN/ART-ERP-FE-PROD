@@ -1,199 +1,248 @@
 <ion-header [translucent]="true">
-	<app-toolbar [page]="this">
-	</app-toolbar>
+	<app-toolbar [page]="this"> </app-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true" appScrollbarTheme class="scrollx">
 	<div id="ng-select-table" style="position: absolute"></div>
-	<ion-refresher [disabled]="!pageConfig.refresher" [disabled]="!pageConfig.refresher" slot="fixed"
-		(ionRefresh)="refresh($event)">
+	<ion-refresher [disabled]="!pageConfig.refresher" [disabled]="!pageConfig.refresher" slot="fixed" (ionRefresh)="refresh($event)">
 		<ion-refresher-content></ion-refresher-content>
 	</ion-refresher>
-	<ion-fab *ngIf="pageConfig.isShowFeature" class="feature" vertical="top" horizontal="end" slot="fixed">
+	@if (pageConfig.isShowFeature) {
+	<ion-fab class="feature" vertical="top" horizontal="end" slot="fixed">
 		<div class="ion-padding"></div>
 	</ion-fab>
-	<app-data-table class="box-shadow responsive" [rows]="items" [trackBy]="'Id'" [(selectedRows)]="selectedItems"
-		[showSpinner]="pageConfig.showSpinner" [showFilter]="pageConfig.isShowSearch" [(query)]="query"
-		(dataInfinite)="loadData($event)" (filter)="onDatatableFilter($event)" (sort)="onSort($event)">
+	}
+	<app-data-table
+		class="box-shadow responsive"
+		[rows]="items"
+		[trackBy]="'Id'"
+		[(selectedRows)]="selectedItems"
+		[showSpinner]="pageConfig.showSpinner"
+		[showFilter]="pageConfig.isShowSearch"
+		[(query)]="query"
+		(dataInfinite)="loadData($event)"
+		(filter)="onDatatableFilter($event)"
+		(sort)="onSort($event)"
+	>
 		<datatable-column [checkbox]="true"></datatable-column>
-
 
 		<datatable-column class="col-name" name="Item group" property="IDGroup">
 			<ng-template let-i="row" datatable-cell-template>
-				<div *ngIf="i && !i.isEdit">
+				@if (i && !i.isEdit) {
+				<div>
 					<span (mousedown)="$event.stopPropagation()"> #{{ i?._GroupReplace?.Id }} </span>
-					<a [ngClass]="{ 'no-check-dirty': noCheckDirty }" class="clickable"
-						[routerLink]="['/item-replacement-group/' + i?._GroupReplace?.Id]" (mousedown)="$event.stopPropagation()"><ion-icon
-							name="open-outline"></ion-icon></a>
+					<a
+						[ngClass]="{ 'no-check-dirty': noCheckDirty }"
+						class="clickable"
+						[routerLink]="['/item-replacement-group/' + $safeNavigationMigration(i?._GroupReplace?.Id)]"
+						(mousedown)="$event.stopPropagation()"
+						><ion-icon name="open-outline"></ion-icon
+					></a>
 					&nbsp;
-					<span [title]="i?._GroupReplace?.Name">
-						<b *ngIf="i?._GroupReplace?.Code" (mousedown)="$event.stopPropagation()">{{ i?._GroupReplace?.Code }}</b>
-						{{ i?._GroupReplace?.Name }}
+					<span [title]="$safeNavigationMigration(i?._GroupReplace?.Name)">
+						@if (i?._GroupReplace?.Code) {
+						<b (mousedown)="$event.stopPropagation()">{{ i?._GroupReplace?.Code }}</b>
+						} {{ i?._GroupReplace?.Name }}
 					</span>
 				</div>
-				<app-input-control *ngIf="i && i?.isEdit"
-					[field]="{id: 'IDGroup' , type : 'ng-select-async', form : i?._formGroup,  dataSource: i?._formGroup?.controls?._IDGroupDataSource?.value, bindValue: 'Id', clearable: true,  placeholder: 'Type to search...', appendTo: '#ng-select-table'}"
-					(change)="groupChange($event, i, i?._formGroup)">
+				} @if (i && i?.isEdit) {
+				<app-input-control
+					[field]="{id: 'IDGroup' , type : 'ng-select-async', form : $safeNavigationMigration(i?._formGroup),  dataSource: $safeNavigationMigration(i?._formGroup?.controls?._IDGroupDataSource?.value), bindValue: 'Id', clearable: true,  placeholder: 'Type to search...', appendTo: '#ng-select-table'}"
+					(change)="groupChange($event, i, $safeNavigationMigration(i?._formGroup))"
+				>
 					<ng-template input-control-template ng-label-tmp let-i="item">
-						<div *ngIf="i?.Id">
+						@if (i?.Id) {
+						<div>
 							<span (mousedown)="$event.stopPropagation()">#{{ i?.Id }} </span>
-							<a [ngClass]="{ 'no-check-dirty': noCheckDirty }" class="clickable" [routerLink]="['/item-replacement-group/' + i?.Id]" (mousedown)="$event.stopPropagation()"
+							<a
+								[ngClass]="{ 'no-check-dirty': noCheckDirty }"
+								class="clickable"
+								[routerLink]="['/item-replacement-group/' + $safeNavigationMigration(i?.Id)]"
+								(mousedown)="$event.stopPropagation()"
 								><ion-icon name="open-outline"></ion-icon
 							></a>
 							&nbsp;
-							<span [title]="i?.Name">
-								<b *ngIf="i?.Code" (mousedown)="$event.stopPropagation()">{{ i?.Code }}</b>
-								{{ i?.Name }}
+							<span [title]="$safeNavigationMigration(i?.Name)">
+								@if (i?.Code) {
+								<b (mousedown)="$event.stopPropagation()">{{ i?.Code }}</b>
+								} {{ i?.Name }}
 							</span>
 						</div>
+						}
 					</ng-template>
 					<ng-template input-control-template ng-option-tmp let-i="item" let-search="searchTerm">
-	
-						<div *ngIf="i">
+						@if (i) {
+						<div>
 							<div>
 								<span [ngOptionHighlight]="search">{{ i.Name }}</span>
 							</div>
 							<small
-								>#<b
-									><span [ngClass]="{ 'no-check-dirty': noCheckDirty }" class="important" [ngOptionHighlight]="search">{{ i.Id }} - {{ i.Code }}</span></b
-								></small
+								>#<b><span [ngClass]="{ 'no-check-dirty': noCheckDirty }" class="important" [ngOptionHighlight]="search">{{ i.Id }} - {{ i.Code }}</span></b></small
 							>
 						</div>
+						}
 					</ng-template>
-
 				</app-input-control>
-	
-
+				}
 			</ng-template>
 		</datatable-column>
 
 		<datatable-column class="col-name" name="Item" property="_Item">
 			<ng-template let-i="row" datatable-cell-template>
-				<div *ngIf="i && !i.isEdit">
+				@if (i && !i.isEdit) {
+				<div>
 					<span (mousedown)="$event.stopPropagation()"> #{{ i._Item?.Id }} </span>
-					<a [ngClass]="{ 'no-check-dirty': noCheckDirty }" class="clickable"
-						[routerLink]="['/item/' + i._Item.Id]" (mousedown)="$event.stopPropagation()"><ion-icon
-							name="open-outline"></ion-icon></a>
+					<a [ngClass]="{ 'no-check-dirty': noCheckDirty }" class="clickable" [routerLink]="['/item/' + i._Item.Id]" (mousedown)="$event.stopPropagation()"
+						><ion-icon name="open-outline"></ion-icon
+					></a>
 					&nbsp;
 					<span [title]="i._Item.Name">
-						<b *ngIf="i._Item.Code" (mousedown)="$event.stopPropagation()">{{ i._Item.Code }}</b>
-						{{ i._Item.Name }}
+						@if (i._Item.Code) {
+						<b (mousedown)="$event.stopPropagation()">{{ i._Item.Code }}</b>
+						} {{ i._Item.Name }}
 					</span>
 				</div>
-				<app-input-control *ngIf="i && i?.isEdit"
-					[field]="{id: 'IDItem' , type : 'ng-select-async', form : i?._formGroup,  dataSource: i?._formGroup?.controls?._IDItemDataSource?.value, bindValue: '_Item.Id', clearable: true,  placeholder: 'Type to search...', appendTo: '#ng-select-table'}"
-					(change)="itemChange($event, i, i?._formGroup)">
+				} @if (i && i?.isEdit) {
+				<app-input-control
+					[field]="{id: 'IDItem' , type : 'ng-select-async', form : $safeNavigationMigration(i?._formGroup),  dataSource: $safeNavigationMigration(i?._formGroup?.controls?._IDItemDataSource?.value), bindValue: '_Item.Id', clearable: true,  placeholder: 'Type to search...', appendTo: '#ng-select-table'}"
+					(change)="itemChange($event, i, $safeNavigationMigration(i?._formGroup))"
+				>
 					<ng-template input-control-template ng-label-tmp let-i="item">
-						<div *ngIf="i._Item?.Id">
+						@if (i._Item?.Id) {
+						<div>
 							<span (mousedown)="$event.stopPropagation()">#{{ i._Item?.Id }} </span>
-							<a [ngClass]="{ 'no-check-dirty': noCheckDirty }" class="clickable" [routerLink]="['/item/' + i._Item?.Id]" (mousedown)="$event.stopPropagation()"
+							<a
+								[ngClass]="{ 'no-check-dirty': noCheckDirty }"
+								class="clickable"
+								[routerLink]="['/item/' + $safeNavigationMigration(i._Item?.Id)]"
+								(mousedown)="$event.stopPropagation()"
 								><ion-icon name="open-outline"></ion-icon
 							></a>
 							&nbsp;
-							<span [title]="i._Item?.Name">
-								<b *ngIf="i._Item?.Code" (mousedown)="$event.stopPropagation()">{{ i._Item?.Code }}</b>
-								{{ i._Item?.Name }}
+							<span [title]="$safeNavigationMigration(i._Item?.Name)">
+								@if (i._Item?.Code) {
+								<b (mousedown)="$event.stopPropagation()">{{ i._Item?.Code }}</b>
+								} {{ i._Item?.Name }}
 							</span>
 						</div>
+						}
 					</ng-template>
 					<ng-template input-control-template ng-option-tmp let-i="item" let-search="searchTerm">
-						<div *ngIf="i">
+						@if (i) {
+						<div>
 							<div>
 								<span [ngOptionHighlight]="search">{{ i._Item.Name }}</span>
 							</div>
 							<small
 								>#<b
-									><span [ngClass]="{ 'no-check-dirty': noCheckDirty }" class="important" [ngOptionHighlight]="search">{{ i._Item.Id }} - {{ i._Item.Code }}</span></b
+									><span [ngClass]="{ 'no-check-dirty': noCheckDirty }" class="important" [ngOptionHighlight]="search"
+										>{{ i._Item.Id }} - {{ i._Item.Code }}</span
+									></b
 								></small
 							>
 						</div>
+						}
 					</ng-template>
-
 				</app-input-control>
-	
-
+				}
 			</ng-template>
 		</datatable-column>
 
 		<datatable-column class="col-name" name="Replace by item" property="_ReplaceByItem">
 			<ng-template let-i="row" datatable-cell-template>
-				<div *ngIf="i && !i.isEdit">
+				@if (i && !i.isEdit) {
+				<div>
 					<span (mousedown)="$event.stopPropagation()"> #{{ i._ReplaceByItem?.Id }} </span>
-					<a [ngClass]="{ 'no-check-dirty': noCheckDirty }" class="clickable"
-						[routerLink]="['/item/' + i._ReplaceByItem.Id]" (mousedown)="$event.stopPropagation()"><ion-icon
-							name="open-outline"></ion-icon></a>
+					<a [ngClass]="{ 'no-check-dirty': noCheckDirty }" class="clickable" [routerLink]="['/item/' + i._ReplaceByItem.Id]" (mousedown)="$event.stopPropagation()"
+						><ion-icon name="open-outline"></ion-icon
+					></a>
 					&nbsp;
 					<span [title]="i._ReplaceByItem.Name">
-						<b *ngIf="i._ReplaceByItem.Code" (mousedown)="$event.stopPropagation()">{{ i._ReplaceByItem.Code
-							}}</b>
-						{{ i._ReplaceByItem.Name }}
+						@if (i._ReplaceByItem.Code) {
+						<b (mousedown)="$event.stopPropagation()">{{ i._ReplaceByItem.Code }}</b>
+						} {{ i._ReplaceByItem.Name }}
 					</span>
 				</div>
-				<app-input-control *ngIf="i && i?.isEdit" [field]="{id: 'IDReplaceByItem' , type : 'ng-select-async', form : i?._formGroup,  dataSource: i?._formGroup?.controls?._IDItemReplaceDataSource?.value,  bindValue: '_Item.Id', clearable: true,  placeholder: 'Type to search...', appendTo: '#ng-select-table'}"
-					(change)="itemReplaceChange($event, i, i?._formGroup)">
+				} @if (i && i?.isEdit) {
+				<app-input-control
+					[field]="{id: 'IDReplaceByItem' , type : 'ng-select-async', form : $safeNavigationMigration(i?._formGroup),  dataSource: $safeNavigationMigration(i?._formGroup?.controls?._IDItemReplaceDataSource?.value),  bindValue: '_Item.Id', clearable: true,  placeholder: 'Type to search...', appendTo: '#ng-select-table'}"
+					(change)="itemReplaceChange($event, i, $safeNavigationMigration(i?._formGroup))"
+				>
 					<ng-template input-control-template ng-label-tmp let-i="item">
-						<div *ngIf="i._Item?.Id">
+						@if (i._Item?.Id) {
+						<div>
 							<span (mousedown)="$event.stopPropagation()">#{{ i._Item?.Id }} </span>
-							<a [ngClass]="{ 'no-check-dirty': noCheckDirty }" class="clickable" [routerLink]="['/item/' + i._Item?.Id]" (mousedown)="$event.stopPropagation()"
+							<a
+								[ngClass]="{ 'no-check-dirty': noCheckDirty }"
+								class="clickable"
+								[routerLink]="['/item/' + $safeNavigationMigration(i._Item?.Id)]"
+								(mousedown)="$event.stopPropagation()"
 								><ion-icon name="open-outline"></ion-icon
 							></a>
 							&nbsp;
-							<span [title]="i._Item?.Name">
-								<b *ngIf="i._Item?.Code" (mousedown)="$event.stopPropagation()">{{ i._Item?.Code }}</b>
-								{{ i._Item?.Name }}
+							<span [title]="$safeNavigationMigration(i._Item?.Name)">
+								@if (i._Item?.Code) {
+								<b (mousedown)="$event.stopPropagation()">{{ i._Item?.Code }}</b>
+								} {{ i._Item?.Name }}
 							</span>
 						</div>
+						}
 					</ng-template>
 					<ng-template input-control-template ng-option-tmp let-i="item" let-search="searchTerm">
-						<div *ngIf="i">
+						@if (i) {
+						<div>
 							<div>
 								<span [ngOptionHighlight]="search">{{ i._Item.Name }}</span>
 							</div>
 							<small
 								>#<b
-									><span [ngClass]="{ 'no-check-dirty': noCheckDirty }" class="important" [ngOptionHighlight]="search">{{ i._Item.Id }} - {{ i._Item.Code }}</span></b
+									><span [ngClass]="{ 'no-check-dirty': noCheckDirty }" class="important" [ngOptionHighlight]="search"
+										>{{ i._Item.Id }} - {{ i._Item.Code }}</span
+									></b
 								></small
 							>
 						</div>
+						}
 					</ng-template>
 				</app-input-control>
-
-				
-
+				}
 			</ng-template>
 		</datatable-column>
-		<datatable-column class="col-date" name="Effective date from" property="EffectiveDateFrom"
-			filterControlType="date">
+		<datatable-column class="col-date" name="Effective date from" property="EffectiveDateFrom" filterControlType="date">
 			<ng-template let-i="row" datatable-cell-template>
-				<span *ngIf="!i?.isEdit">{{i?.EffectiveDateFrom | date: 'dd/MM/yyyy HH:mm'}}</span>
-				<app-input-control *ngIf="i?.isEdit"
-					[field]="{id:'EffectiveDateFrom', type : 'date', form : i?._formGroup, }"
-					(change)="saveDate(i)"></app-input-control>
+				@if (!i?.isEdit) {
+				<span>{{$safeNavigationMigration(i?.EffectiveDateFrom) | date: 'dd/MM/yyyy HH:mm'}}</span>
+				} @if (i?.isEdit) {
+				<app-input-control [field]="{id:'EffectiveDateFrom', type : 'date', form : $safeNavigationMigration(i?._formGroup), }" (change)="saveDate(i)"></app-input-control>
+				}
 			</ng-template>
 		</datatable-column>
 
 		<datatable-column class="col-date" name="Effective date to" property="EffectiveDateTo" filterControlType="date">
 			<ng-template let-i="row" datatable-cell-template>
-				<span *ngIf="!i?.isEdit">{{i?.EffectiveDateTo | date: 'dd/MM/yyyy HH:mm'}}</span>
-				<app-input-control *ngIf="i?.isEdit"
-					[field]="{id:'EffectiveDateTo', type : 'date', form : i?._formGroup, }"
-					(change)="saveDate(i)"></app-input-control>
+				@if (!i?.isEdit) {
+				<span>{{$safeNavigationMigration(i?.EffectiveDateTo) | date: 'dd/MM/yyyy HH:mm'}}</span>
+				} @if (i?.isEdit) {
+				<app-input-control [field]="{id:'EffectiveDateTo', type : 'date', form : $safeNavigationMigration(i?._formGroup), }" (change)="saveDate(i)"></app-input-control>
+				}
 			</ng-template>
 		</datatable-column>
 
-
 		<datatable-column class="col-icon" name="" property="Id">
 			<ng-template let-i="row" datatable-cell-template>
-				<ion-button *ngIf="!i?.isEdit" (click)="editRow(i)" size="small" title="{{'Edit' | translate}}"
-					fill="clear">
+				@if (!i?.isEdit) {
+				<ion-button (click)="editRow(i)" size="small" title="{{'Edit' | translate}}" fill="clear">
 					<ion-icon slot="icon-only" name="pencil"></ion-icon>
 				</ion-button>
+				}
 				<div class="text-center">
-					<ion-button *ngIf="i?.isEdit" (click)="saveRow(i)" size="small"> {{'Save' | translate}}
-					</ion-button>
+					@if (i?.isEdit) {
+					<ion-button (click)="saveRow(i)" size="small"> {{'Save' | translate}} </ion-button>
+					}
 					<br />
-					<ion-button *ngIf="i?.isEdit" (click)="cancelRow(i)" size="small" fill="outline"> {{'Cancel' |
-						translate}} </ion-button>
+					@if (i?.isEdit) {
+					<ion-button (click)="cancelRow(i)" size="small" fill="outline"> {{'Cancel' | translate}} </ion-button>
+					}
 				</div>
 			</ng-template>
 		</datatable-column>

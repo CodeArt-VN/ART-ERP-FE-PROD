@@ -1,5 +1,5 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { ChangeDetectorRef, Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { BRA_BranchProvider, PROD_ApplyItemsReplacementProvider, PROD_ItemReplacementGroupProvider, PROD_ItemReplacementProvider } from 'src/app/services/static/services.service';
@@ -11,6 +11,7 @@ import { lib } from 'src/app/services/static/global-functions';
 	selector: 'app-apply-items-replacement',
 	templateUrl: 'apply-items-replacement.page.html',
 	styleUrls: ['apply-items-replacement.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ApplyItemsReplacementPage extends PageBase {
@@ -63,10 +64,10 @@ export class ApplyItemsReplacementPage extends PageBase {
 				return this.itemReplacementGroupProvider.search({ SortBy: ['Id_desc'], Take: 20, Skip: 0, Keyword: term });
 			}),
 			_IDItemDataSource: this.buildSelectDataSource((term) => {
-				return this.itemReplaceProvider.search({ IDGroup: row?.IDGroup, IDItem_ne: row.IDReplaceByItem, SortBy: ['Id_desc'], Take: 20, Skip: 0, "_Item.Name": term, });
+				return this.itemReplaceProvider.search({ IDGroup: row?.IDGroup, IDItem_ne: row.IDReplaceByItem, SortBy: ['Id_desc'], Take: 20, Skip: 0, '_Item.Name': term });
 			}),
 			_IDItemReplaceDataSource: this.buildSelectDataSource((term) => {
-				return this.itemReplaceProvider.search({ IDGroup: row?.IDGroup, IDItem_ne: row.IDItem, SortBy: ['Id_desc'], Take: 20, Skip: 0, "_Item.Name": term, });
+				return this.itemReplaceProvider.search({ IDGroup: row?.IDGroup, IDItem_ne: row.IDItem, SortBy: ['Id_desc'], Take: 20, Skip: 0, '_Item.Name': term });
 			}),
 			Id: new FormControl({ value: row.Id, disabled: true }),
 			IDBranch: new FormControl({ value: row.IDBranch, disabled: true }),
@@ -78,8 +79,8 @@ export class ApplyItemsReplacementPage extends PageBase {
 		});
 
 		if (row?._GroupReplace) row._formGroup.get('_IDGroupDataSource').value.selected.push(row?._GroupReplace);
-		if (row?._Item) row._formGroup.get('_IDItemDataSource').value.selected.push({ _Item: row?._Item});
-		if (row?._ReplaceByItem) row._formGroup.get('_IDItemReplaceDataSource').value.selected.push({_Item: row?._ReplaceByItem});
+		if (row?._Item) row._formGroup.get('_IDItemDataSource').value.selected.push({ _Item: row?._Item });
+		if (row?._ReplaceByItem) row._formGroup.get('_IDItemReplaceDataSource').value.selected.push({ _Item: row?._ReplaceByItem });
 		row._formGroup.get('_IDGroupDataSource').value.initSearch();
 		row._formGroup.get('_IDItemDataSource').value.initSearch();
 		row._formGroup.get('_IDItemReplaceDataSource').value.initSearch();
@@ -126,7 +127,7 @@ export class ApplyItemsReplacementPage extends PageBase {
 						SortBy: ['Id_desc'],
 						Take: 20,
 						Skip: 0,
-						"_Item.Name": term,
+						'_Item.Name': term,
 					});
 				};
 				ds.selected = e._Items || [];
@@ -141,8 +142,7 @@ export class ApplyItemsReplacementPage extends PageBase {
 						SortBy: ['Id_desc'],
 						Take: 20,
 						Skip: 0,
-						"_Item.Name": term,
-
+						'_Item.Name': term,
 					});
 				};
 				dsReplace.selected = e._Items || [];
@@ -177,22 +177,20 @@ export class ApplyItemsReplacementPage extends PageBase {
 
 		const groupId = row.IDGroup || group.get('IDGroup')?.value || '';
 		const dsReplace = group.get('_IDItemReplaceDataSource')?.value;
-		
+
 		if (dsReplace) {
 			dsReplace.searchProvider = (term) => {
-				
 				let value: any = {
 					IDGroup: groupId,
 					SortBy: ['Id_desc'],
 					Take: 20,
 					Skip: 0,
-					"_Item.Name": term,
-
-				}
+					'_Item.Name': term,
+				};
 				if (selectedId) value.IDItem_ne = selectedId;
 				return this.itemReplaceProvider.search(value);
-			}
-				
+			};
+
 			if (typeof dsReplace.initSearch === 'function') dsReplace.initSearch();
 		}
 

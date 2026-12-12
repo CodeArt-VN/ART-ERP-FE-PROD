@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
-import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular';
+import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { Location } from '@angular/common';

@@ -24,16 +24,20 @@
 			<datatable-column class="col-name" name="Finished goods with BOM" property="ItemName" [navLink]="pageConfig.pageName">
 				<ng-template datatable-filter-template>
 					<input [ngModelOptions]="{standalone: true}" [(ngModel)]="query.Keyword" class="c-input" [ngClass]="{active: query.Keyword}" type="text" />
-					<ion-icon class="min-btn" (click)="query.Keyword=''; refresh()" *ngIf="query.Keyword" name="close-circle-outline"></ion-icon>
+					@if (query.Keyword) {
+					<ion-icon class="min-btn" (click)="query.Keyword=''; refresh()" name="close-circle-outline"></ion-icon>
+					}
 				</ng-template>
 				<ng-template let-i="row" datatable-cell-template>
 					<b>{{i._Item?.Code}}</b>
 					<span>
 						-
 						<span> {{i._Item?.Name}} </span>
-						<small *ngIf="i.Quantity"
+						@if (i.Quantity) {
+						<small
 							><b><ion-text color="primary">X {{i.Quantity}}</ion-text></b></small
 						>
+						}
 					</span>
 				</ng-template>
 			</datatable-column>

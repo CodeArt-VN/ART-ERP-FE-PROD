@@ -48,7 +48,7 @@
 			<ng-template let-i="row" datatable-cell-template>
 				<div class="col-staff cell">
 					<ion-avatar class="avatar" slot="start" style="margin-right: 8px; width: 30px; height: 30px">
-						<ion-img #img [src]="imgPath + i._Requester?.Code + '.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img>
+						<ion-img #img [src]="imgPath + $safeNavigationMigration(i._Requester?.Code) + '.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img>
 					</ion-avatar>
 					{{i._Requester?.FullName}}
 				</div>
@@ -56,12 +56,14 @@
 		</datatable-column>
 		<datatable-column class="col-name flex-break" name="Vendor" property="_Vendor">
 			<ng-template let-i="row" datatable-cell-template>
-				<ng-container *ngIf="i?._Vendor">
-					<span (mousedown)="$event.stopPropagation()"> #{{ i?._Vendor?.Id }} </span>
-					<a class="clickable" [routerLink]="['/vendor/' + i?._Vendor?.Id]" (mousedown)="$event.stopPropagation()"><ion-icon name="open-outline"></ion-icon></a>
-					<small label class="bold">{{ i?._Vendor?.Code }}</small>
-					<div>{{ i?._Vendor?.Name }}</div>
-				</ng-container>
+				@if (i?._Vendor) {
+				<span (mousedown)="$event.stopPropagation()"> #{{ i?._Vendor?.Id }} </span>
+				<a class="clickable" [routerLink]="['/vendor/' + $safeNavigationMigration(i?._Vendor?.Id)]" (mousedown)="$event.stopPropagation()"
+					><ion-icon name="open-outline"></ion-icon
+				></a>
+				<small label class="bold">{{ i?._Vendor?.Code }}</small>
+				<div>{{ i?._Vendor?.Name }}</div>
+				}
 			</ng-template>
 		</datatable-column>
 		<datatable-column class="col-number bold" format="1.0-0" name="Total" property="TotalAfterTax"></datatable-column>

@@ -3,7 +3,8 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" appScrollbarTheme class="left scrollx" [ngClass]="{withFeature: pageConfig.isShowFeature}" forceOverscroll="false">
-	<ion-fab *ngIf="pageConfig.isShowFeature" class="feature no-print" vertical="bottom" horizontal="start" slot="fixed">
+	@if (pageConfig.isShowFeature) {
+	<ion-fab class="feature no-print" vertical="bottom" horizontal="start" slot="fixed">
 		<div id="detail-page" style="position: absolute; z-index: 30005"></div>
 		<div class="ion-padding" style="padding-bottom: 0">
 			<app-form-control
@@ -28,7 +29,6 @@
 				</label>
 				<input [(ngModel)]="query.WorkingDateFrom" class="c-input no-check-dirty" type="date" />
 			</div>
-
 			<div class="c-control">
 				<label class="c-label" for="ValidTo">
 					<ion-text color="primary">{{'To date' | translate}}</ion-text>
@@ -40,23 +40,29 @@
 				<ion-button (click)="refresh()" expand="block" [disabled]="submitAttempt"> {{'Create list' | translate}} </ion-button>
 			</div>
 		</div>
-
 		<div>
 			<ion-list-header lines="full">
 				<ion-label color="dark">{{'Detail listing' | translate}}</ion-label>
 			</ion-list-header>
 			<ion-list>
-				<ion-item *ngFor="let i of optionGroup" [color]="segmentView == i.Code? 'primary': '' " button detail="true" lines="full" class="clickable" (click)="loadNode(i)">
+				@for (i of optionGroup; track i) {
+				<ion-item [color]="segmentView == i.Code? 'primary': '' " button detail="true" lines="full" class="clickable" (click)="loadNode(i)">
 					<ion-label class="ion-text-wrap">
 						<h3>{{i.Name}}</h3>
-						<p *ngIf="i.Remark">{{i.Remark}}</p>
+						@if (i.Remark) {
+						<p>{{i.Remark}}</p>
+						}
 					</ion-label>
 				</ion-item>
+				}
 			</ion-list>
 		</div>
 	</ion-fab>
+	}
 
 	<div style="min-width: 300px; height: calc(100vh - 65px)">
-		<app-catering-booking-schedule [showSearch]="pageConfig.isShowSearch" [setQuery]="query" *ngIf="segmentView=='schedule'"></app-catering-booking-schedule>
+		@if (segmentView=='schedule') {
+		<app-catering-booking-schedule [showSearch]="pageConfig.isShowSearch" [setQuery]="query"></app-catering-booking-schedule>
+		}
 	</div>
 </ion-content>
