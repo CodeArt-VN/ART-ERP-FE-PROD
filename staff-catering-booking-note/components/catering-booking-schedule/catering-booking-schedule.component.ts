@@ -27,7 +27,7 @@ export class CateringBookingScheduleComponent extends PageBase {
 		this.columns = lib.getStartEndDates(this.query.WorkingDateFrom, this.query.WorkingDateTo);
 		this.columns.forEach((d) => {
 			d.Weekday = lib.dateFormat(d.Date, 'weekday');
-			d.DateText = lib.dateFormat(d.Date, 'dd/mm/yyyy');
+			d.DateText = lib.formatDisplayDate(d.Date);
 		});
 
 		this.clearData();

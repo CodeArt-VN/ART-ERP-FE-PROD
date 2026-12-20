@@ -211,7 +211,7 @@
 		<datatable-column class="col-date" name="Effective date from" property="EffectiveDateFrom" filterControlType="date">
 			<ng-template let-i="row" datatable-cell-template>
 				@if (!i?.isEdit) {
-				<span>{{$safeNavigationMigration(i?.EffectiveDateFrom) | date: 'dd/MM/yyyy HH:mm'}}</span>
+				<span>{{$safeNavigationMigration(i?.EffectiveDateFrom) | erpDate: 'dd/MM/yyyy HH:mm'}}</span>
 				} @if (i?.isEdit) {
 				<app-input-control [field]="{id:'EffectiveDateFrom', type : 'date', form : $safeNavigationMigration(i?._formGroup), }" (change)="saveDate(i)"></app-input-control>
 				}
@@ -221,7 +221,7 @@
 		<datatable-column class="col-date" name="Effective date to" property="EffectiveDateTo" filterControlType="date">
 			<ng-template let-i="row" datatable-cell-template>
 				@if (!i?.isEdit) {
-				<span>{{$safeNavigationMigration(i?.EffectiveDateTo) | date: 'dd/MM/yyyy HH:mm'}}</span>
+				<span>{{$safeNavigationMigration(i?.EffectiveDateTo) | erpDate: 'dd/MM/yyyy HH:mm'}}</span>
 				} @if (i?.isEdit) {
 				<app-input-control [field]="{id:'EffectiveDateTo', type : 'date', form : $safeNavigationMigration(i?._formGroup), }" (change)="saveDate(i)"></app-input-control>
 				}

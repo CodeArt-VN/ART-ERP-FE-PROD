@@ -231,7 +231,7 @@ export class ScenarioDetailPage extends PageBase {
 					this.itemsResultPivotRows.itemsState = res;
 					this.toggleRowAllItemResult();
 				});
-				this.dateHeaders = this.dates.map((d) => lib.dateFormat(d, 'dd/mm/yyyy'));
+				this.dateHeaders = this.dates.map((d) => lib.formatDisplayDate(d));
 			}
 			this.setLines(); // MRPItems
 			this.setDocumentLines(); // MRPPreventDocument

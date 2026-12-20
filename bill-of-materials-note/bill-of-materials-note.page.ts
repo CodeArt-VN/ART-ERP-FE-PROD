@@ -132,7 +132,7 @@ export class BillOfMaterialsNotePage extends PageBase {
 
 						for (let si = 0; si < this.sheets.length; si++) {
 							const o = this.sheets[si];
-							o.OrderDateText = lib.dateFormat(o.OrderDate, 'dd/mm/yy hh:MM');
+							o.OrderDateText = lib.formatDisplayDateTime(o.OrderDate);
 
 							QRCode.toDataURL(
 								'PO:' + o.Id,
