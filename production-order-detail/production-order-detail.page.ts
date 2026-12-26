@@ -1,6 +1,6 @@
 import { PROD_OrderDetailProvider, PROD_OrderProvider } from './../../../services/static/services.service';
 import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
-import { NavController, LoadingController, AlertController, PopoverController } from '@ionic/angular/lazy';
+import { NavController, LoadingController, AlertController, PopoverController } from '@ionic/angular';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';

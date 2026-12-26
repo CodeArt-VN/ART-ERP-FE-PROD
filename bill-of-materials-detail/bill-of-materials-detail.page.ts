@@ -1,6 +1,6 @@
 // TODO: add BOM version:Thêm cột version(string), thêm 1 combo box dưới ô số lượng cho chọn version
 import { Component, ChangeDetectorRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
-import { NavController, LoadingController, AlertController, PopoverController, ModalController } from '@ionic/angular/lazy';
+import { NavController, LoadingController, AlertController, PopoverController, ModalController } from '@ionic/angular';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';

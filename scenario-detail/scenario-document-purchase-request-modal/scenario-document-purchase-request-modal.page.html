@@ -48,7 +48,7 @@
 			<ng-template let-i="row" datatable-cell-template>
 				<div class="col-staff cell">
 					<ion-avatar class="avatar" slot="start" style="margin-right: 8px; width: 30px; height: 30px">
-						<ion-img #img [src]="imgPath + $safeNavigationMigration(i._Requester?.Code) + '.jpg'" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img>
+						<img #img [src]="imgPath + $safeNavigationMigration(i._Requester?.Code) + '.jpg'" (error)="$any($event.target).src = './assets/avartar-empty.jpg'" />
 					</ion-avatar>
 					{{i._Requester?.FullName}}
 				</div>
